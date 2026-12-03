@@ -32,13 +32,16 @@ its own DOI).
 conda env create -f environment.yml        # Python 3.11, the versions of the computational packages are pinned
 conda activate cif
 pip install -e .
+python -c "import cif; print(cif.__file__)" # must point into this clone (see below)
 python scripts/unpack_runs.py               # optional: the raw rows of the runs, read by some tests and the analyses
 python -m pytest tests                      # pyproject.toml adds -q; a second -q would hide the summary line
 ```
 
 `environment.lock.yml` lists the exact build of the run server (linux-64); on other platforms `environment.yml` gives
 the same versions of the computational packages. Tests that need the data sets, the unpacked rows or Linux (the pinning
-of jobs to cores) skip. Tests with time limits of the solvers can fail on a loaded machine: run the suite alone.
+of jobs to cores) skip. Tests with time limits of the solvers can fail on a loaded machine: run the suite alone; it
+takes about 7 minutes on a laptop. If an editable install of `cif` from another checkout is already in the environment,
+`import cif` may load that checkout: check `cif.__file__`, and run from the clone with `PYTHONPATH=src` if needed.
 
 ## The paper's numbers, tables and figures
 
@@ -52,11 +55,14 @@ cd paper && latexmk -pdf main.tex           # needs latexmk and BibTeX (TeX Live
 ## Re-running the analyses
 
 Unpack the raw rows first (`python scripts/unpack_runs.py`). The commands below re-run the analyses of the paper from
-the registered runs into `rerun/` (`--out` of `h1c` is a file, of the others a directory). An independent re-run from
-this archive (14 November 2026) gave the archived numbers of H2, H1c and of the shares at other targets exactly, and
-those of H1a up to floating-point noise (relative 1e-12 in the estimates of the mixed models, below 1e-18 in quantities
-that are zero); the SHA-256 of the output files in `analysis_manifest.json` therefore differ: compare the values
-(`h2.json`, `h1c.json`, `h1a.json`, `a3_tau.json`), not the hashes.
+the registered runs into `rerun/` (`--out` of `h1c` is a file, of the others a directory). Each takes seconds, the
+analysis of H1a about a minute. Independent re-runs from this archive (14 November 2026; 3 December 2026 for this
+release, on macOS arm64) gave the archived numbers of H2, H1c, the shares at other targets and the five analyses of
+22 November exactly, and those of H1a up to floating-point noise (relative differences up to about 1e-10 in the
+estimates of the mixed models, absolute differences below 1e-12 in quantities that are zero); the SHA-256 of the output
+files in `analysis_manifest.json` therefore differ: compare the values (`h2.json`, `h1c.json`, `h1a.json`, `a3_tau.json`
+and the reports of `e2_posthoc`), not the hashes. The archived `h1c.json` was written before the analysis recorded its
+reference runs, so its `inputs` list is shorter than that of a re-run; its numbers are the same.
 
 ```bash
 # H2 and H2b (RQ2) -> results/E2/analysis/h2_20261017
@@ -116,7 +122,7 @@ most 16 single-threaded jobs pinned to physical cores, as in the paper).
 ## Notes
 
 - The runs were made from the development repository; `manifest.json` records its commit (`git_sha`). This snapshot
-  is commit `630be1b` of that repository. Its history is not public.
+  is commit `228c432` of that repository. Its history is not public.
 - Some documentation (the analysis plan, comments in configurations) is in Russian.
 - The use of an AI coding assistant is described in the paper (Section 4.6 and the declaration).
 
