@@ -5,34 +5,36 @@
 \subsection{Pre-registration}\label{sec:prereg}
 
 The research questions, hypotheses, instances, metrics, tests and the wording of every outcome were fixed in an
-analysis plan before the pilot runs. The plan was frozen on 8 October 2026, and the SHA-256 of its file received a
-public RFC~3161 timestamp on 11 October 2026, before the first pilot run. Values marked as pilot parameters in the plan
-(the pool size $m_0$ of H1a, the risk aversion of the walk-forward, the equivalence margins, the sampler work of RQ1,
-the class representatives) were chosen on calibration instances and the pilot period by rules written in the plan,
-and recorded before the confirmatory runs. Every later change is a dated entry of a deviation log with its reason and
-the hypotheses it affects; \ref{app:deviations} lists those that bear on the results. Results from earlier
-work, including our earlier paper on the same problem~\cite{avdoshin2026discrete},
-count as exploratory: confirmatory claims rest only
-on new instances, seeds and periods. Calibration and test instances use disjoint seed ranges, and so do the solvers.
+analysis plan before the pilot runs. The plan was frozen on 8 October 2026, and the SHA-256 hash of its file received a
+public RFC~3161 timestamp on 11 October 2026, before the first pilot run. Values marked in the plan as pilot
+parameters (the pool size $m_0$ of H1a, the risk aversion of the walk-forward, the equivalence margins, the sampler
+work of RQ1, the class representatives) were chosen on calibration instances and the pilot period by the plan's rules
+and recorded before the confirmatory runs. Every later change is a dated entry in a deviation log, with its reason
+and the hypotheses it affects; \ref{app:deviations} lists those that bear on the results. The plan and its log are in
+Russian; the code archive holds them with the timestamped original, an English translation and a table that maps
+every output promised by the plan to where it is reported or why it is absent. Results from earlier work, including
+our previous paper on the same problem~\cite{avdoshin2026discrete}, count as exploratory: confirmatory claims rest
+only on new instances, seeds and periods. Calibration and test instances use disjoint seed ranges, as do the solver
+seeds of the calibration and test runs.
 
 \subsection{Instances}\label{sec:instances}
 
 Table~\ref{tab:cells} lists the instance families. The factor family draws $\Sigma$ from a multi-factor model with
-sector factors and idiosyncratic risk and $\mu$ through the factor betas; its parameter $h$ sets the dispersion of
-volatilities (and betas). In C1--C3 the cardinality is half the support of the continuous optimum,
-$K = \lfloor s_{\mathrm{cont}}/2 \rfloor$, so the constraint binds by construction. The S\&P~500 bootstrap (C4) samples a
-month end between 2013 and 2025, takes the 200 constituents with the largest dollar volume on that date, and estimates
-$\mu$ by the sample mean and $\Sigma$ by Ledoit--Wolf shrinkage~\cite{ledoit2004wellconditioned} on a bootstrap of the
-756 preceding trading days. The pre-registered rule for its risk aversion found no admissible value, so C4 is
-descriptive. The OR-Library cell (C5) uses the five problems of Chang et al.~\cite{chang2000heuristics} with their
-constraints and 25 values of $\lambda$ per problem; its cluster is the problem (port). The dense family (D1) is a
-stress test kept from our earlier experiments and is descriptive.
+sector factors and idiosyncratic risk, and $\mu$ through the factor betas; its parameter $h$ sets the dispersion of
+volatilities (and betas). In C1--C3, the cardinality is half the support size of the continuous optimum,
+$K = \lfloor s_{\mathrm{cont}}/2 \rfloor$, so the constraint binds by construction. The S\&P~500 bootstrap (C4) samples
+a month end between 2013 and 2025, takes the 200 constituents with the largest dollar volume on that date, and
+estimates $\mu$ by the sample mean and $\Sigma$ by Ledoit--Wolf shrinkage~\cite{ledoit2004wellconditioned} on a
+bootstrap of the 756 preceding trading days. The pre-registered rule for its risk aversion found no admissible value,
+so C4 is descriptive. The OR-Library cell (C5) uses the five problems of Chang et al.~\cite{chang2000heuristics} with
+their constraints and 25 values of $\lambda$ per problem; its clusters are the problems (ports). The dense family (D1)
+is a stress test kept from our earlier experiments and is descriptive.
 
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
 \caption{Instance families and cells. $s_{\mathrm{cont}}$: support size of the continuous optimum. Factor, S\&P and
 dense instances have $l = 0$ and $u = 1$.}\label{tab:cells}
-\begin{tabular}{p{0.14\textwidth}p{0.4\textwidth}p{0.13\textwidth}p{0.24\textwidth}} % num-ok: column widths
+\begin{tabular}{p{0.14\textwidth}p{0.38\textwidth}lp{0.24\textwidth}} % num-ok: column widths (N on one line)
 \toprule
 Cell & Family & $N$ & $K$ \\
 \midrule
@@ -50,102 +52,185 @@ E3 & FF49 industries (primary); S\&P~500 at date, top 100 (US) & 49; 100 & $K_f$
 \paragraph{Screening of trivial instances} A method comparison is informative only where a method can improve on
 the common start. Before any method runs on a test instance, a reference stage decides whether the common start is
 already within the target, $\hat g_{\mathrm{start}} \le \tau$ (the gap $\hat g$, its scale $s$ and the target
-$\tau = 10^{-3}$ are defined in Section~\ref{sec:metrics}): an instance is non-trivial if a solution better than the
+$\tau = 10^{-3}$ are defined in Section~\ref{sec:metrics}). An instance is non-trivial if a solution better than the
 start by more than $\tau s$ is found, trivial if a dual bound proves the opposite, and undetermined (excluded and
-counted) if neither happens within two hours. The decision is not revisited. Test seeds are scanned in increasing order
-until a cell holds 40 non-trivial instances: the pre-registered sample-size rule asked for more in every cell of the scan,
-so its cap of 40 applied and the planned precision of the cell estimates was not reached. Of the 125 OR-Library points,
-the \res{e2.a3.c5.nscanned} on which the cardinality constraint binds are all screened, and C5 enters the pooled
-estimate if at least 10 non-trivial points come from at least three ports. A cell with fewer than 20 non-trivial instances is descriptive. The share of trivial instances per cell (A3) is
-reported with a Wilson interval.
+counted) if neither happens within two hours. The decision is final and uses the scale of the common start, as the
+optimum's scale is not yet known; checked afterwards against the certified scale of the
+\res{e2.screen.refcheck.n} decided instances, it would change for \res{e2.screen.refcheck.flipped} instance, a trivial
+one with $\hat g_{\mathrm{start}} = \res{e2.screen.refcheck.gstart}$, whose decision stands. Such a change can occur
+only for a start gap close to $\tau$, where the two scales put it on different sides of the target, so it cannot move
+an instance with a material gap; Section~\ref{sec:res-a3} reports how the screening depends on $\tau$ itself. Test
+seeds are scanned in increasing order until a cell holds 40 non-trivial instances: the pre-registered sample-size rule
+called for more in every scanned cell, so its cap of 40 applied, and the planned precision of the cell estimates was
+not reached. Of the 125 OR-Library points, all \res{e2.a3.c5.nscanned} on which the cardinality constraint binds are
+screened, and C5 enters the pooled estimate if at least 10 non-trivial points come from at least three ports. A cell
+with fewer than 20 non-trivial instances is descriptive. The share of trivial instances per cell (A3) is reported
+with a Wilson interval.
 
 \subsection{Metrics}\label{sec:metrics}
 
 Gaps are normalised by the scale of the reference solution,
 $\hat g(f) = (f - f_{\mathrm{ref}})/s_{\mathrm{ref}}$ with
-$s_{\mathrm{ref}} = |\mu^{\top}w_{\mathrm{ref}}| + \frac{\lambda}{2} w_{\mathrm{ref}}^{\top}\Sigma w_{\mathrm{ref}} > 0$.
-The reference is the certified optimum where SCIP closes the gap to $10^{-6} s_{\mathrm{ref}}$ within two hours, and the
-best known value over all runs otherwise; its type is reported. The primary measure of RQ2 is the primal
+$s_{\mathrm{ref}} = |\mu^{\top}w_{\mathrm{ref}}|
++ \frac{\lambda}{2} w_{\mathrm{ref}}^{\top}\Sigma w_{\mathrm{ref}} > 0$.
+The reference is the certified optimum where SCIP closes the gap to $10^{-6} s_{\mathrm{ref}}$ within two hours, and
+otherwise the best known value over all runs; its type is reported. The primary measure for RQ2 is the primal
 integral~\cite{berthold2013measuring} after the common start,
 $\mathrm{PI}^{+}(T) = \frac{1}{T}\int_{t_0}^{T} \min(1, \hat g(f_{\mathrm{inc}}(t)))\, dt$ with $T = 60$~s and $t_0$
 the time to build the start: on $[0, t_0)$ every method has the same integrand, which would otherwise pull all ratios
-towards one. Per instance, the value of a representative is the median over its seeds, and
-$R = \mathrm{PI}^{+}(\text{QUBO})/\mathrm{PI}^{+}(\text{exact})$, $R_b = \mathrm{PI}^{+}(\text{QUBO})/\mathrm{PI}^{+}(\text{LS})$.
+towards one. A method is \emph{anytime} if it can be stopped at any moment and returns its best solution so far, which
+improves with time; $\mathrm{PI}^{+}$ measures the quality of the incumbent over the whole budget, not only at its end.
+In a run with the common start, the incumbent is never worse than the start, whose gap is at most
+\res{e2.gstart.max} on the RQ2 instances, so the cap $\min(1, \cdot)$ never binds there: $\mathrm{PI}^{+}$ is the
+time average of the gap itself and separates a method that stalls at nine tenths of the start gap from one that
+stalls at a tenth of it. Because two methods can reach the same average along different paths, we also report the
+incumbent's gap at the end of the budget (descriptive, \ref{app:rq2}). Per instance, a representative's value is the
+median over its seeds, and $R = \mathrm{PI}^{+}(\text{QUBO})/\mathrm{PI}^{+}(\text{exact})$,
+$R_b = \mathrm{PI}^{+}(\text{QUBO})/\mathrm{PI}^{+}(\text{LS})$.
 Secondary measures are the time to the target $\hat g \le \tau$, end to end and censored at the budget, with
-Kaplan--Meier medians over seeds and $\tau = 10^{-4}$ as a sensitivity; $t_{\mathrm{primal}}$ and the time to the
-certificate of the exact representative; performance profiles~\cite{dolan2002benchmarking}; time-to-target
-curves~\cite{aiex2006ttt}; and the delay to a method's first own solution, measured in cold runs without the common
-start. The sensitivities of the primal integral are the integral over $[0, T]$, the integral counted from a method's
-first improvement of the start, and the cold runs.
+Kaplan--Meier medians over seeds and $\tau = 10^{-4}$ as a sensitivity; the time of the last improvement of the exact
+representative's incumbent ($t_{\mathrm{primal}}$) and its time to the certificate; performance
+profiles~\cite{dolan2002benchmarking}; time-to-target curves~\cite{aiex2006ttt}; and the delay to a method's first own
+solution, measured in cold runs without the common start. The sensitivities of the primal integral are the integral over
+$[0, T]$, the integral with its integrand, the capped gap $\gamma$, set to 1 until a method first improves the common
+start, and the cold runs.
 
 \subsection{Tuning, representatives and budgets}\label{sec:tuning}
 
-Each heuristic and the variant of the exact method were tuned by one protocol, a random search over at most 30
-configurations of a pre-registered space: for each heuristic \res{e2.tune.heur.nconfigs} configurations were drawn, while
-the space of the exact class (formulation and symmetry handling) has only \res{e2.tune.exact.n100.nconfigs}
-configurations at $N = 100$ and \res{e2.tune.exact.n200.nconfigs} at larger $N$, all of which were evaluated. Tuning
-used the non-trivial calibration instances of the same $N$ with three seeds; the criterion is the
-median $\mathrm{PI}^{+}$ at 10~s, the winner is rechecked at 60~s, and ties are broken by the time to target. The
-representatives of the classes are the tuned winners: SCIP with the perspective reformulation of
-$D = \lambda_{\min} I$ and without symmetry detection for $N = 100$ and $200$, outer approximation for $N = 400$, swap-SA
-for the QUBO pipeline, and local search; the OR-Library ports and FF49 use the configurations of the nearest $N$.
+Each heuristic and the variant of the exact method were tuned by a single protocol: a random search over at most 30
+configurations of a pre-registered space (\ref{app:tuning}). For each heuristic, \res{e2.tune.heur.nconfigs}
+configurations were drawn; the space of the exact class (formulation and symmetry handling) has only
+\res{e2.tune.exact.n100.nconfigs} configurations at $N = 100$ and \res{e2.tune.exact.n200.nconfigs} at larger $N$, and
+all were evaluated. Tuning used the non-trivial calibration instances of the same $N$ with three seeds; the
+criterion is the median $\mathrm{PI}^{+}$ at 10~s, the winner is rechecked at 60~s, and ties are broken by the time to
+the target. The class representatives are the tuned winners: SCIP with the perspective reformulation of
+$D = \lambda_{\min} I$ and without symmetry detection for $N = 100$ and $200$, outer approximation for $N = 400$,
+swap-SA for the QUBO pipeline, and local search. Untuned sizes take the configurations of the nearest tuned size: the
+OR-Library ports with non-trivial points ($N$ from \res{e2.c5.n.min} to \res{e2.c5.n.max}) and FF49
+($N = 49$) use those tuned at $N = 100$. % num-ok: sizes of the design
+\ref{app:tuning} shows how much the selected configuration matters (exploratory, on the calibration instances).
 Budgets are 60~s end to end in RQ2, 10~s in H1c and, in RQ1, one sampler call whose fixed work was set on the pilot to
-a median of about one second. Heuristics run with 10 seeds per instance and SCIP with three permutation seeds.
+take a median of about one second. Heuristics run with 10 seeds per instance and SCIP with three permutation seeds.
 
 All timed runs used one server with two Intel Xeon Silver 4216 processors (32 physical cores) and the pinned
-environment of the code archive. The server is shared, so at most 16 single-threaded jobs ran at once, each pinned to
-a physical core, and the load and the frequency governor were recorded with every run.
+environment of the code archive. Because the server is shared, at most 16 single-threaded jobs ran at once, each
+pinned to a physical core, and the load and the frequency governor were recorded with every run. The governor was
+\texttt{schedutil} throughout. For each timed run of RQ2 or H1c, the highest 1-minute load average recorded at the
+start or end of a session was between \res{e2.timing.load.min} and \res{e2.timing.load.max}, including our 16 jobs.
+The CPU time of each of the \res{e2.timing.nruns} timed method runs was at least \res{e2.timing.cpuwall.min.pct}\% of
+its wall time (median \res{e2.timing.cpuwall.median.pct}\%). Whether other users loaded the sibling hyperthreads of our
+cores was not recorded.
 
 \subsection{Statistical analysis}\label{sec:stats}
 
 \paragraph{RQ1} H1a is a one-sided Wilcoxon signed-rank test, stratified by $N$, on the paired differences of
-$E_{\mathrm{form}}(m_0)$ between the two levels of $h$; H1c the same test on the differences of the final gaps of tabu
-search and simulated annealing at 10~s over the non-trivial instances of C1--C3, with differences below
-$10^{-8} s$ treated as zeros. The family $\{$H1a, H1c$\}$ is adjusted by Holm's procedure.
+$E_{\mathrm{form}}(m_0)$ between the two levels of $h$; H1c is the same test on the differences between the final gaps
+of tabu search and simulated annealing at 10~s on the non-trivial instances of C1--C3, with differences below
+$10^{-8} s$ treated as zero. The family $\{$H1a, H1c$\}$ is adjusted by Holm's procedure.
 
 \paragraph{RQ2} The confirmatory estimates of H2 and H2b are the means of $\log R$ and $\log R_b$ over the pooled cells
-with equal cell weights (C5 as the mean over ports of the means over $\lambda$), with 95\% intervals from a stratified % num-ok: confidence level of the plan
-percentile bootstrap (instances within cells, ports in C5; 9999 resamples). The interval is mapped on five outcomes
-against the band of practical equivalence $[1/1.5, 1.5]$: QUBO better (below the band), QUBO worse (above), equivalent % num-ok: equivalence band of the plan
-(inside), direction established but magnitude undetermined (excludes one, crosses an edge of the band), and
-inconclusive. Cells are described with Bonferroni intervals, \res{e2.celllevel.pct}\% per cell and simultaneous 99\% % num-ok: family level of the plan
+with equal cell weights (C5 as the mean over ports of the means over $\lambda$), with
+95\% intervals from a stratified percentile bootstrap (instances within cells, % num-ok: confidence level of the plan
+ports in C5; 9999 resamples). Relative to the band of practical equivalence
+$[1/1.5, 1.5]$, the interval yields one of five outcomes: % num-ok: equivalence band of the plan
+QUBO better (below the band), QUBO worse (above), equivalent (inside), direction established but magnitude
+undetermined (excludes one, crosses an edge of the band), and inconclusive. Cells are described with Bonferroni
+intervals, \res{e2.celllevel.pct}\% per cell and simultaneous 99\% % num-ok: family level of the plan
 over the four pooled cells. The secondary analyses use the same instances and references.
 
-\paragraph{RQ3} The walk-forward uses training windows of 756 trading days, test windows of 21 days and a step of 21
-days; $\mu$ is the sample mean and $\Sigma$ the Ledoit--Wolf estimate, and portfolios are bought and held with drift
-inside the test window, with upper bounds $u = 0.2$ (FF49) and $0.1$ (US), $K_f = \max(\lceil 1/u \rceil + 1, \lfloor % num-ok: design constants of the plan
-s_{\mathrm{cont},f}/2 \rfloor)$ and $\lambda_f = 20$ from the pilot. On every fold the optimum and the next best supports
-are enumerated exactly: rank $k + 1$ is the optimum of the mixed-integer programme with cuts that exclude all supersets
-of the supports of ranks $1, \ldots, k$. The path of rank $r$ holds the portfolio of rank $r$ on every fold of the
+The band was fixed in the plan before any data were collected, as the factor by which the time-averaged gaps of two
+methods must differ to matter in choosing between them, and the same factor set the precision target of the sample-size
+rule; it is a convention, so Section~\ref{sec:res-rq2} also gives the outcomes under other bands. H2 and H2b are
+estimates with separate comparators, not tests, and the plan sets no multiplicity correction between them; under a
+Bonferroni
+correction over the two (\res{e2.bonf.level.pct}\% intervals), both outcomes are unchanged (\ref{app:rq2}). The cell
+estimates are less precise than the pooled ones: on the calibration instances, the log ratios varied so much between
+instances that the uncapped sample-size rule would have required \res{e2.rule.nuncapped.min} to
+\res{e2.rule.nuncapped.max} instances per cell; with 40 instances, a factor cell % num-ok: cap of the plan
+detects only ratios beyond a factor of about \res{e2.prec.mde.min} to \res{e2.prec.mde.max}
+(two-sided test at 5\%, power 80\%; \ref{app:rq2}). % num-ok: conventional test level and power
+
+\paragraph{RQ3} The walk-forward uses training windows of 756 trading days, 21-day test windows and a 21-day step;
+$\mu$ is the sample mean and $\Sigma$ the Ledoit--Wolf estimate. Portfolios are bought and held with drift inside
+the test window, with upper bounds $u = 0.2$ (FF49) and $0.1$ (US), % num-ok: design constants of the plan
+$K_f = \max(\lceil 1/u \rceil + 1, \lfloor s_{\mathrm{cont},f}/2 \rfloor)$ from the mean--variance relaxation of the
+training window (also for the minimum-variance arm), and $\lambda_f = 20$ from the pilot. In the US universe, the index
+members at the formation date with at least 95\% valid prices in the training window % num-ok: data rule of the plan
+are ranked by median dollar volume, and the top 100 are kept. Total returns come from Yahoo Finance adjusted closes,
+corrected on 32 days (26 days with irregular adjustment factors, and six spin-offs checked against SEC filings), and a
+stock whose series ends inside a test window goes to cash at its last price. Members without usable prices are
+missing from the data, which creates a risk of survivorship bias: the share of index members with usable prices at
+the formation date rose from \res{e3.us.coverage.first.pct}\% on the first fold to \res{e3.us.coverage.last.pct}\% on
+the last (median \res{e3.us.coverage.median.pct}\%; its median by year rose every year, from
+\res{e3.us.coverage.byyear.first.pct}\% in \res{e3.us.coverage.byyear.first.year} to
+\res{e3.us.coverage.byyear.last.pct}\% in \res{e3.us.coverage.byyear.last.year}). The plan's sensitivities exclude a
+stock from the folds whose windows contain one of the 102 remaining days with irregular adjustment factors, keep only
+the folds on which at least 90\% of the index members have usable prices % num-ok: coverage threshold of the plan
+(the \res{e3.us.coverage.ge90.nfolds} folds from \res{e3.us.coverage.ge90.from.year} onwards), and set the terminal
+return of a stock that leaves the data to $-30\%$ or $-100\%$. % num-ok: sensitivity levels of the plan
+On every fold, the optimum and the next-best supports are enumerated exactly: rank $k + 1$ is the optimum of the
+mixed-integer program with cuts that exclude all supersets of the supports of ranks $1, \ldots, k$
+(Proposition~\ref{prop:kbest}).
+
+\begin{proposition}\label{prop:kbest}
+Let $l = 0$, let the refinement have a unique optimum on every $K$-subset, and let $w_1, \ldots, w_k$ be the portfolios
+of ranks $1, \ldots, k$ with supports $T_1, \ldots, T_k$. The optimum of~(\ref{eq:ccmv}) with $\mathbf{1}^{\top} z = K$
+and the cuts $\sum_{i \in T_j} z_i \le |T_j| - 1$ ($j = 1, \ldots, k$) is the best refined portfolio of a $K$-subset
+that is not among $w_1, \ldots, w_k$. The ranks therefore list the distinct refined portfolios of the $K$-subsets in
+increasing $F$, each once, and none is missed.
+\end{proposition}
+
+\begin{proof}
+A $K$-subset $S$ satisfies the cuts if and only if it contains none of $T_1, \ldots, T_k$. If it contains some $T_i$,
+let $i$ be the smallest such index: the program of rank $i$ admitted $S$, so $f(w_i) \le F(S)$, and $w_i$ is feasible
+for the refinement of $S$, so $F(S) \le f(w_i)$; by uniqueness $\mathrm{refine}(S) = w_i$. If $S$ contains none of
+them, $\mathrm{refine}(S)$ is not among $w_1, \ldots, w_k$, since its support, a subset of $S$, would otherwise contain
+some $T_j$. The program of rank $k + 1$ thus minimises $F$ exactly over the $K$-subsets whose refined portfolios are
+new, and its values cannot decrease from rank to rank.
+\end{proof}
+
+The equality $\mathbf{1}^{\top} z = K$ restricts the list to refinements of $K$-subsets, and cuts on the support are
+needed because cuts on $z$ alone would not suffice: with $l = 0$, a ranked portfolio may hold fewer than $K$ assets,
+and it is then the refined portfolio of every $K$-subset admitted at its rank that contains its support (see the
+proof), so cuts on single $K$-subsets would list it again. On FF49, every fold and arm took \res{e3.kbest.nmiqp.median}
+programs
+(ranks 2--33 and one for ties at the boundary) in a median of % num-ok: ranks of the plan
+\res{e3.kbest.elapsed.median}~s (at most \res{e3.kbest.elapsed.max}~s), with all ranks certified on
+\res{e3.kbest.certified.pct}\% of them. The path of rank $r$ holds the portfolio of rank $r$ on every fold of the
 confirmatory period whose ranks are all certified (\res{e3.ff.mv.nfolds} folds on FF49, \res{e3.us.mv.nfolds} on US).
-H3a compares the path of rank 2 with the optimum by a two one-sided test~\cite{schuirmann1987comparison} and a
-two-sided test at $\alpha = 0.05$: for the mean--variance arm on the difference of Sharpe ratios of the excess return % num-ok: significance level of the plan
-before costs, with the margin $\pm\res{e3.ff.mv.margin.high}$ that corresponds to 25~bp of certainty equivalent per % num-ok: smallest effect of interest of the plan
-year; for the minimum-variance arm on the log ratio of variances, with the margin of the same 25~bp. The primary test % num-ok: smallest effect of interest of the plan
-is FF49-MV; FF49-GMV and US-MV are adjusted by Holm's procedure. Intervals come from the studentised circular block
-bootstrap of Ledoit and Wolf~\cite{ledoit2008robust}, joint over all paths of a market and arm, with the block length
-calibrated by their algorithm on the pair of the optimum and rank 2. H3b is the slope of the out-of-sample difference
-on the logarithm of the mean in-sample dose over the ranks $\{2, 3, 5, 9, 17, 33\}$, with a 95\% percentile interval of % num-ok: confidence level of the plan
-the joint bootstrap (4999 resamples). H3c tests whether the losses of real solvers are explained by their in-sample gap
-and is descriptive when fewer than two solvers leave a material gap.
+H3a compares the path of rank 2 with the optimum by two one-sided tests~\cite{schuirmann1987comparison} and a
+two-sided test at $\alpha = 0.05$. For the mean--variance arm, the tests use % num-ok: significance level of the plan
+the difference in Sharpe ratios of the excess return before costs, with the margin $\pm\res{e3.ff.mv.margin.high}$,
+equivalent to a difference of 25~bp per year in the mean excess % num-ok: smallest effect of interest of the plan
+return at the annual volatility of the optimum in the pilot period ($\sigma^{*} = \res{cfg.e3.sigma.star}$; the US
+paths use the same margin). For the minimum-variance arm, they use the log ratio of variances, with the margin set by
+the increase in variance that costs 25~bp of certainty equivalent % num-ok: smallest effect of interest of the plan
+per year at the risk aversion $\lambda_f$. The primary test is FF49-MV; FF49-GMV and US-MV are adjusted by Holm's
+procedure. Intervals come from the studentised circular block bootstrap of Ledoit and Wolf~\cite{ledoit2008robust},
+joint over all paths of a market and arm, with the block length calibrated by their algorithm on the pair of the
+optimum and rank 2. H3b is the slope of the out-of-sample difference on the logarithm of the mean in-sample dose
+over the ranks $\{2, 3, 5, 9, 17, 33\}$, with a 95\% percentile interval % num-ok: confidence level of the plan
+from the joint bootstrap (4999 resamples). H3c tests whether the losses of real solvers are explained by their
+in-sample gap and is descriptive when fewer than two solvers leave a material gap.
 
 \paragraph{Validation of the exact stack} Our exact representatives solved problem~(34) of Bertsimas and
-Cory-Wright~\cite{bertsimas2022scalable} on the OR-Library problems with $k \in \{5, 10, 20\}$, under the conditions of
-their Tables~3 and~4 (with and without a minimum return, limits of 300 and 3600~s), with the default stopping rule of
-CPLEX that they used (relative gap $10^{-4}$, absolute gap $10^{-6}$), one thread and three SCIP seeds. Per instance we
-divide our median time by the best published time; the plan's rule restricts the conclusions of RQ2 to open-source
-exact methods when the median ratio exceeds 10. The verdict uses SCIP, the exact representative of RQ2 at these sizes.
+Cory-Wright~\cite{bertsimas2022scalable} on the OR-Library problems with $K \in \{5, 10, 20\}$, under the conditions of
+their Tables~3 and~4 (without and with a minimum return; time limits of 300 and 3600~s), with the default CPLEX
+stopping rule that they used (relative gap $10^{-4}$, absolute gap $10^{-6}$), one thread and three SCIP seeds. Per
+instance, we divide our median time by the best published time; the plan's rule restricts the conclusions of RQ2 to
+open-source exact methods when the median ratio exceeds 10. The verdict uses SCIP, the exact representative of RQ2 at
+these sizes.
 
 \subsection{Code, registration and use of AI tools}\label{sec:code}
 
-All experiments ran through one Python package with unit tests, from configuration files. A run is registered with
-its configuration, the commit of the code and the hashes of its inputs, and an analysis reads registered runs only.
-Every reported result (numbers, result tables and figures) is generated by code from registered analyses.
+All experiments were run from configuration files through a single Python package with unit tests. A run is
+registered with its configuration, the code commit and the hashes of its inputs, and analyses read only registered
+runs. Every reported result (numbers, result tables and figures) is generated by code from registered analyses.
 
 An AI coding assistant (Claude Code, Anthropic) was used in the research process. It drafted the analysis plan from
-the research questions of the authors, which the authors revised and approved before it was frozen; it wrote the code
-of the package, the experiments and the analyses together with several thousand unit tests, ran the experiments and
-registered them; and separate instances of the assistant audited the code, the data and the analyses at the
-checkpoints of the plan, showing each finding with a failing test (the audit reports are in the code archive). The
-authors took the decisions of the deviation log and of the checkpoints and checked the results, and they take
-responsibility for the code and the results.
+the authors' research questions; the authors revised and approved the plan before it was frozen. It wrote the code of
+the package, the experiments and the analyses, together with several thousand unit tests, and ran and registered the
+experiments. Separate instances of the assistant audited the code, the data and the analyses at the checkpoints of the
+plan, demonstrating each finding with a failing test (the findings that changed an analysis are entries in the
+deviation log, \ref{app:deviations}). The authors made the decisions in the deviation log and at the checkpoints,
+checked the results, and take responsibility for the code and the results.

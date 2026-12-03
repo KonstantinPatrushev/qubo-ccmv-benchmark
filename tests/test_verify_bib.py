@@ -78,3 +78,25 @@ def test_a_registered_doi_is_checked_against_the_registry_not_the_page(monkeypat
     monkeypatch.setattr(vb, "resolve_doi", lambda doi: registry)
     monkeypatch.setattr(vb, "http_get", lambda *a, **kw: pytest.fail("the page is not read"))
     assert vb.verify_entry(dict(ENTRY))["status"] == "OK"
+
+
+VOLUME = {"ID": "demiguel2009optimal", "title": "Optimal Versus Naive Diversification: How Inefficient is the 1/N "
+          "Portfolio Strategy?", "author": "DeMiguel, Victor and Garlappi, Lorenzo and Uppal, Raman", "year": "2009",
+          "doi": "10.1093/rfs/hhm075"}
+
+
+def test_the_year_of_the_printed_volume_is_accepted_two_years_after_the_online_one(monkeypatch):
+    # Crossref's `issued` is the earliest date (online first, 2007); the reference list gives the volume (2009)
+    registry = {"title": VOLUME["title"], "year": 2007, "volume_year": 2009, "surname": "demiguel", "via": "doi"}
+    monkeypatch.setattr(vb, "resolve_doi", lambda doi: registry)
+    assert vb.verify_entry(dict(VOLUME))["status"] == "OK"
+    assert vb.verify_entry({**VOLUME, "year": "2011"})["status"] == "WARN"
+
+
+def test_the_registry_gives_the_year_of_the_printed_volume(monkeypatch):
+    csl = {"title": "T", "author": [{"family": "DeMiguel"}], "issued": {"date-parts": [[2007, 12, 3]]},
+           "published-online": {"date-parts": [[2007, 12, 3]]},
+           "journal-issue": {"issue": "5", "published-print": {"date-parts": [[2009, 5]]}}}
+    monkeypatch.setattr(vb, "http_get", lambda url, **kw: csl)
+    meta = vb.resolve_doi("10.1093/rfs/hhm075")
+    assert (meta["year"], meta["volume_year"]) == (2007, 2009)

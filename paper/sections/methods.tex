@@ -13,66 +13,154 @@ a cardinality $K$, the long-only cardinality-constrained mean--variance (CCMV) p
 \mathbf{1}^{\top} z \le K,\quad z \in \{0, 1\}^N .
 \end{aligned}
 \end{equation}
-With annualised moments, $-f(w)$ is the annual certainty equivalent of the portfolio. The minimum purchase is $l = 0$
-except on the OR-Library instances, which follow the constraints of Chang et al.~\cite{chang2000heuristics}: exactly
-$K$ assets ($\mathbf{1}^{\top} z = K$) and a minimum weight $\varepsilon$ (Section~\ref{sec:design}). For a support
-$S$ with $|S| \le K$, the \emph{refinement} $\mathrm{refine}(S)$ is the optimum of the convex quadratic programme
-(\ref{eq:ccmv}) with the support fixed to $S$, and $F(S) = f(\mathrm{refine}(S))$. All methods share one
-implementation of the refinement, a direct call of Clarabel~\cite{goulart2026clarabel} (version \ver{0.11.1}) that
-reuses the structure of the problem across calls.
+With annualised moments, $-f(w)$ is the portfolio's annual certainty equivalent. The minimum purchase is $l = 0$
+except on the OR-Library instances, which are solved with exactly $K$ assets ($\mathbf{1}^{\top} z = K$) and the minimum
+weight $\varepsilon$ of Chang et al.~\cite{chang2000heuristics} (Section~\ref{sec:design}). For a support $S$ with
+$|S| \le K$, the \emph{refinement} $\mathrm{refine}(S)$ is the optimum of the convex quadratic program~(\ref{eq:ccmv})
+with the support fixed to $S$, and $F(S) = f(\mathrm{refine}(S))$. All methods share one implementation of the
+refinement: a direct call to Clarabel~\cite{goulart2026clarabel} (version \ver{0.11.1}) that reuses the problem
+structure across calls.
 
-\paragraph{Common start} Every method of the anytime comparison receives the same warm start: the solution of the
-continuous relaxation (no cardinality) is rounded to its $K$ largest weights and refined. SCIP receives it as a
-solution, outer approximation as its first incumbent, local search as its starting point and the QUBO pipeline in its
-pool. The time to build it counts against the budget of every method, and from then on the incumbent of every method
-is at least as good as the start.
+\paragraph{Common start} Every method in the anytime comparison receives the same warm start. The solution of the
+continuous relaxation (no cardinality constraint) is rounded to its $K$ largest weights and refined: the $K$ assets
+with the largest relaxed weights (ties broken by asset index) form the support $S$, and the start is
+$\mathrm{refine}(S)$, whose weights are re-optimised on $S$ rather than renormalised. SCIP receives it as a solution,
+outer approximation as its first incumbent, local search as its starting point and the QUBO pipeline in its pool. The
+time to build it counts against each method's budget, and from then on every incumbent is at least as good as the
+start.
 
 \subsection{The QUBO surrogate and the two-stage pipeline}\label{sec:qubo}
 
-The QUBO-based heuristics work on the equal-weight binary-inclusion surrogate common in the quantum-portfolio
-literature~\cite{lucas2014ising,glover2019quantum}: $x_i \in \{0, 1\}$ marks asset $i$ as held, the weights are taken as
-$w = x/K$, and the cardinality enters as a penalty,
+The QUBO-based heuristics use the equal-weight binary-inclusion surrogate common in quantum portfolio
+optimisation~\cite{lucas2014ising,glover2019quantum}: $x_i \in \{0, 1\}$ marks asset $i$ as held, the weights are set
+to $w = x/K$, and the cardinality constraint enters as a penalty,
 \begin{equation}\label{eq:qubo}
 H(x) = -\frac{1}{K}\,\mu^{\top}x + \frac{\lambda}{2K^{2}}\, x^{\top}\Sigma x + \lambda_c\, (\mathbf{1}^{\top}x - K)^{2},
 \end{equation}
-with $\lambda_c$ a multiple of the largest objective coefficient. A sampler returns low-energy subsets of size $K$;
-the pipeline refines them with the true objective and keeps the best, so its output is a CCMV portfolio, not an
-equal-weight one. Three samplers are compared. Single-flip simulated annealing~\cite{kirkpatrick1983optimization} and
-tabu search~\cite{glover1986future}, as implemented in \texttt{dwave-samplers} (version \ver{1.7.0}), minimise the
-penalty QUBO~(\ref{eq:qubo}). Our simulated annealing over $K$-subsets with swap moves (swap-SA) minimises the same
-energy without the penalty term, since every state has exactly $K$ assets; it is the classical analogue of the
+where $\lambda_c$ is a multiple of the largest absolute coefficient of the objective terms; the multiple is tuned
+over $\{1, 3, 10, 30, 100\}$ (\ref{app:tuning}). Too small a multiple % num-ok: penalty multipliers of the plan
+lets the samplers return infeasible subsets; too large a multiple raises a barrier between feasible
+states~\cite{glover2019quantum}: at the multiples of the frozen tuning space, single-flip annealing did not leave the
+common start (Section~\ref{sec:res-rq1}). A sampler returns low-energy subsets of size $K$; the pipeline refines them
+with the true objective and keeps the best, so its output is a CCMV portfolio, not an equal-weight one. Three samplers
+are compared. Single-flip simulated annealing~\cite{kirkpatrick1983optimization} and tabu
+search~\cite{glover1986future}, as implemented in \texttt{dwave-samplers} (version \ver{1.7.0}), minimise the penalty
+QUBO~(\ref{eq:qubo}). Our simulated annealing over $K$-subsets with swap moves (swap-SA) minimises the same energy
+without the penalty term, since every state has exactly $K$ assets; it is the classical analogue of the
 constraint-preserving mixers of quantum alternating operator ansätze~\cite{hadfield2019quantum}. All three are
 classical QUBO-based heuristics in the sense used here: they rank subsets by the binary surrogate.
 
-In the anytime runs a sampler works in batches until the wall-clock budget is spent: each batch is one call of the
-sampler, after which the new distinct subsets of the batch are refined in order of energy, at most $m_b$ per batch,
-into a cumulative pool; a batch that would not fit into the remaining budget is interrupted. For RQ1 the pipeline is
-instead one sampler call of fixed work (Section~\ref{sec:design}), which separates the surrogate from the sampler: the
-\emph{ceiling of the surrogate} $E_{\mathrm{form}}(m) = \min_{S \in T_m} F(S) - f^{*}$, with $T_m$ the $m$ best
-subsets of the surrogate found by enumeration, is the gap of an oracle that minimises the surrogate exactly, and the
-pipeline gap $E_{\mathrm{pipe}}(m)$ splits into this ceiling and the residual of the sampler,
+Swap-SA (Algorithm~\ref{alg:swapsa}) runs independent chains (reads) over $K$-subsets. A move exchanges a held asset
+$i$ for an asset $j$ not held; with the gain vector $g = \Sigma_{:,S}\mathbf{1}$ of the current subset $S$, the energy
+change is
+\begin{equation}\label{eq:swapdelta}
+\Delta E = \frac{\mu_i - \mu_j}{K} + \frac{\lambda}{2K^{2}}\,\bigl(\Sigma_{ii} + \Sigma_{jj} - 2\Sigma_{ij}
+- 2 g_i + 2 g_j\bigr),
+\end{equation}
+so a proposal costs $O(1)$ and an accepted move $O(N)$ for the update $g \leftarrow g + \Sigma_{:,j} - \Sigma_{:,i}$.
+The temperature falls geometrically over the sweeps (a sweep is $N$ proposals per read) from a hot temperature, at
+which random swaps of random subsets are accepted with probability
+0.8, to one hundredth of it. All reads advance in lockstep % num-ok: calibration constants of the implementation
+as arrays, and a call returns its distinct final subsets in increasing order of energy. The numbers of reads $R$ and
+sweeps $L$ are tuned (\ref{app:tuning}, which lists the values selected for each $N$).
+
+\begin{algorithm}[t]
+\caption{Swap-SA: simulated annealing over $K$-subsets with swap moves (one call)}\label{alg:swapsa}
+\begin{algorithmic}[1]
+\Require $\mu$, $\Sigma$, $\lambda$, $K$; number of reads $R$ and of sweeps $L$
+\State calibrate $T_{\mathrm{hot}}$ on random swaps of random $K$-subsets; $T_{\mathrm{cold}} \gets T_{\mathrm{hot}}/100$ % num-ok: calibration constant
+\State draw $R$ random $K$-subsets $S_r$ with gain vectors $g_r = \Sigma_{:,S_r}\mathbf{1}$
+\For{$\ell = 1, \ldots, L$} \Comment{$T_\ell$ geometric from $T_{\mathrm{hot}}$ to $T_{\mathrm{cold}}$}
+  \For{$N$ proposals, in all reads $r$ at once}
+    \State draw $i \in S_r$ and $j \notin S_r$ uniformly; $\Delta E$ by (\ref{eq:swapdelta}) \Comment{$O(1)$}
+    \If{$\Delta E \le 0$ or $U < \exp(-\Delta E / T_\ell)$, $U \sim \mathcal{U}(0,1)$}
+      \State $S_r \gets S_r \setminus \{i\} \cup \{j\}$; $g_r \gets g_r + \Sigma_{:,j} - \Sigma_{:,i}$ \Comment{$O(N)$}
+    \EndIf
+  \EndFor
+\EndFor
+\State \Return the distinct subsets $S_r$ in increasing energy
+\end{algorithmic}
+\end{algorithm}
+
+In the anytime runs, a sampler works in batches until the wall-clock budget is spent (Algorithm~\ref{alg:pipeline}).
+Each batch is one sampler call, after which its new distinct subsets are refined in order of energy, at most $m_b$ per
+batch, and added to a cumulative pool. A batch that would not fit into the remaining budget is interrupted early
+enough to refine its subsets (between reads of simulated annealing and between sweeps of swap-SA; tabu search gets
+fewer restarts). Each batch has its own seed, derived from the run seed and the batch number.
+
+\begin{algorithm}[t]
+\caption{The anytime QUBO pipeline}\label{alg:pipeline}
+\begin{algorithmic}[1]
+\Require instance; common start $w_0$, ready at time $t_0$; sampler and its tuned parameters; $m_b$; budget $T$
+\State pool $P \gets \{\mathrm{supp}(w_0)\}$; incumbent $\hat w \gets w_0$; trajectory $\gets ((t_0, f(w_0)))$
+\For{$b = 1, 2, \ldots$ while the clock is below $T$}
+  \State call the sampler with the seed of batch $b$, stopped early if it would not leave time to refine
+  \State $C \gets$ the distinct $K$-subsets of the call that are not in $P$, in increasing energy, at most $m_b$
+  \For{$S \in C$ while the clock is below $T$}
+    \State $w \gets \mathrm{refine}(S)$; $P \gets P \cup \{S\}$; \textbf{if} $f(w) < f(\hat w)$ \textbf{then} $\hat w
+\gets w$ \EndFor
+  \State if $\hat w$ improved in this batch, append $(t, f(\hat w))$ to the trajectory
+\EndFor
+\State \Return $\hat w$ and the trajectory
+\end{algorithmic}
+\end{algorithm}
+For RQ1, the pipeline is instead one sampler call of fixed work (Section~\ref{sec:design}), which separates the
+surrogate from the sampler. The \emph{ceiling of the surrogate}, $E_{\mathrm{form}}(m) = \min_{S \in T_m} F(S) - f^{*}$,
+where $T_m$ holds the $m$ best subsets of the surrogate found by enumeration, is the gap of an oracle that minimises
+the surrogate exactly; the pipeline gap $E_{\mathrm{pipe}}(m)$ splits into this ceiling and the sampler residual
 $E_{\mathrm{samp}}(m) = E_{\mathrm{pipe}}(m) - E_{\mathrm{form}}(m)$.
 
 \subsection{Local search on the true objective}\label{sec:ls}
 
-The local search works on the true objective and never on the surrogate; it belongs to the class of local searches
-over the assets with convex weights for constrained portfolio selection~\cite{schaerf2002local,digaspero2011hybrid}. A
+The local search works on the true objective, never on the surrogate; it belongs to the class of local searches over
+sets of assets for constrained portfolio selection~\cite{schaerf2002local,digaspero2011hybrid}, here with the weights
+of every candidate support computed by the convex refinement. A
 greedy construction adds, $K$ times, the asset whose addition gives the best refined value; a descent then exchanges
 one held asset for one not held, refining each candidate support, with first or best improvement, until no exchange
 improves. Restarts draw each greedy choice at random from the three best candidates, a restricted candidate list as
-in GRASP~\cite{feo1995greedy}; the size of the list is a constant of the implementation, outside the tuning space.
-Refined supports are memoised within a run. In the
-anytime runs the search starts from the common start, and its incumbent is updated after every improving exchange.
+in GRASP~\cite{feo1995greedy}; the list size is an implementation constant outside the tuning space. Refined supports
+are memoised within a run. In the anytime runs, the search starts from the common start and updates its incumbent
+after every improving exchange (Algorithm~\ref{alg:ls}). A neighbourhood scan costs at most $K(N - K)$ refinements; an
+exchange is taken only if it improves $F$ by more than $10^{-9}$ times the scale of the current portfolio. The number
+of restarts $R$ and the choice between first and best improvement are tuned (\ref{app:tuning}).
+
+\begin{algorithm}[t]
+\caption{Local search on the true objective}\label{alg:ls}
+\begin{algorithmic}[1]
+\Require instance; common start $w_0$; number of restarts $R$; first or best improvement; budget $T$
+\State incumbent $\hat w \gets w_0$; memo of refined supports $\mathcal{M} \gets \emptyset$
+\For{$r = 1, \ldots, R$ while the clock is below $T$}
+  \If{$r = 1$} $S \gets \mathrm{supp}(w_0)$
+  \Else{} $S \gets$ greedy construction: $K$ times add one of the three assets whose refined value is best, at random % num-ok: size of the restricted candidate list
+  \EndIf
+  \State if $F(S) < f(\hat w)$, $\hat w \gets \mathrm{refine}(S)$ and record $(t, f(\hat w))$
+  \Repeat
+    \State scan the swaps $S \setminus \{i\} \cup \{j\}$ ($i \in S$, $j \notin S$) in random order, with $F$ from
+$\mathcal{M}$ or by refinement; first improvement takes the first improving swap, best improvement the best of the scan
+    \State $S \gets$ the swap taken; if $F(S) < f(\hat w)$, $\hat w \gets \mathrm{refine}(S)$ and record $(t, f(\hat
+w))$ \Until{no swap improves $F(S)$}
+\EndFor
+\State \Return $\hat w$ and the trajectory
+\end{algorithmic}
+\end{algorithm}
 
 \subsection{Exact methods}\label{sec:exact}
 
 The exact class has four candidates: SCIP~\cite{hojny2025scip} through PySCIPOpt~\cite{maher2016pyscipopt}
-(SCIP \ver{10.0}) with a big-M model or with the perspective reformulation~\cite{frangioni2005perspective,gunluk2010perspective}
-of the diagonal $D = \lambda_{\min}(\Sigma)\, I$ or of a diagonal from a semidefinite
-programme~\cite{frangioni2007sdp} (for $N$ up to 150 only, where the programme fits in memory), and multi-tree outer
-approximation~\cite{duran1986outer} on the perspective reformulation, after Bertsimas and
-Cory-Wright~\cite{bertsimas2022scalable} but without their ridge term: subgradient cuts of the convex function of the
-binaries, a HiGHS master problem~\cite{huangfu2017parallelizing} (version \ver{1.13.1}) solved afresh after each cut,
-and the shared refinement for the subproblems. All
-solvers run on one thread; SCIP receives at least three permutation seeds. The anytime trajectory of SCIP is recorded
-by an event handler on new solutions, that of outer approximation after every master iteration.
+(SCIP \ver{10.0}) with a big-M model, or with the perspective
+reformulation~\cite{frangioni2005perspective,gunluk2010perspective} of either the diagonal
+$D = \lambda_{\min}(\Sigma)\, I$ or a diagonal from a semidefinite program~\cite{frangioni2007sdp} (only for $N$ up to
+150, where the program fits in memory); and multi-tree outer approximation~\cite{duran1986outer} on the perspective
+reformulation, following Bertsimas and Cory-Wright~\cite{bertsimas2022scalable} but without their ridge term. Outer
+approximation combines subgradient cuts of the convex function of the binaries, a HiGHS master
+problem~\cite{huangfu2017parallelizing} (version \ver{1.13.1}) solved afresh after each cut, and the shared refinement
+for the subproblems. Before the master becomes binary, its linear relaxation is cut at its own optimum until its bound
+converges (Kelley's method), which gives the Boolean relaxation of the perspective reformulation. Each iteration then
+evaluates the master's support by the refinement, adds the cut there and passes the incumbent to HiGHS as a starting
+solution; the loop stops when the best value is within the tolerance of the master's bound, when the master repeats a
+support, or at the time limit. All solvers run on one thread; SCIP receives at least three permutation seeds. SCIP's
+anytime trajectory is recorded by an event handler on new solutions, and that of outer approximation after every
+master iteration. The implementations differ in language, which the wall-clock comparison captures together with the
+algorithms: simulated annealing and tabu search are C++ code from \texttt{dwave-samplers}, swap-SA is vectorised NumPy
+code, local search is Python code around the refinement, the refinement calls the interior-point solver Clarabel
+directly, SCIP is called through PySCIPOpt, and outer approximation is a Python loop over HiGHS.

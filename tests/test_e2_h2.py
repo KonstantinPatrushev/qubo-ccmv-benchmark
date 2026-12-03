@@ -1032,3 +1032,53 @@ def test_the_exact_configuration_is_an_option_of_the_command_and_never_confirmat
     result = json.loads((out / "h2.json").read_text(encoding="utf-8"))
     assert result["confirmatory"] is False and result["settings"]["exact_config"] == "scip-aggr"
     assert set(pd.read_csv(out / "instances.csv")["config_exact"]) == {"scip-aggr"}
+
+
+# --------------------------------------------------------------------------------------------
+# Post hoc: the best open-source exact configuration on each instance (§12, 2026-11-14; review r2, minor 1)
+# --------------------------------------------------------------------------------------------
+
+
+def _world_where_the_best_exact_configuration_changes_by_instance():
+    """C1: a later configuration ("scip-aggr", rows without roles) beats the representative (0.005 against 0.01), so
+    that the best exact configuration gives R = 4; C2: it is worse (0.04) and the representative stays the best, R = 2."""
+    cells = {"C1": {"selected": [2000, 2001, 2002]}, "C2": {"selected": [2000, 2001]}}
+    rows, certs = [], []
+    for cell, spec in cells.items():
+        gap = 0.005 if cell == "C1" else 0.04
+        for unit in spec["selected"]:
+            rows += ratio_rows(cell, unit, 2.0, 2.0)  # exact 0.01, QUBO representative 0.02, LS 0.01
+            rows += [{**gap_row(cell, unit, "exact_rep", 20000 + i, gap, config="scip-aggr"), "roles": []}
+                     for i in range(3)]
+        certs += cert_rows(cell, spec["selected"])
+    return rows, certs, elig(cells)
+
+
+BEST = [f"exact_rep-{SIZE['C1']}", f"exact_rep-{SIZE['C2']}", "scip-aggr"]
+
+
+def test_a_post_hoc_estimate_can_take_the_best_exact_configuration_on_each_instance():
+    rows, certs, report = _world_where_the_best_exact_configuration_changes_by_instance()
+    post = an.h2_report(rows, [report], references=certs, exact_best=BEST)
+    chosen = {cell: {i["config_ids"]["exact"] for i in post["instances"] if i["cell"] == cell} for cell in ("C1", "C2")}
+    assert chosen == {"C1": {"scip-aggr"}, "C2": {f"exact_rep-{SIZE['C2']}"}}
+    assert post["pooled"]["H2"]["ratio"] == pytest.approx(math.sqrt(8.0))  # equal cell weights: log 4 and log 2
+    assert post["pooled"]["H2b"]["ratio"] == pytest.approx(2.0)  # H2b does not involve the exact class
+    assert post["settings"]["exact_best"] == BEST and post["settings"]["prespecified"] is False
+    assert any("post hoc" in w and "best" in w for w in post["warnings"])
+    with pytest.raises(ValueError, match=r"exact_config and exact_best are alternatives"):
+        an.h2_report(rows, [report], references=certs, exact_config="scip-aggr", exact_best=BEST)
+
+
+def test_the_best_exact_configuration_is_an_option_of_the_command_and_never_confirmatory(tmp_path, clean_tree):
+    rows, certs, report = _world_where_the_best_exact_configuration_changes_by_instance()
+    bench = write_run(tmp_path, "20261020-100000-E2-bench_factor-abc123", [r for r in rows if r["roles"]])
+    later = write_run(tmp_path, "20261021-100000-E2-bench_exact_scip_aggr-abc124", [r for r in rows if not r["roles"]])
+    screening = write_run(tmp_path, "20261019-100000-E2-elig_test-def456", certs, stage="eligibility")
+    elig_path = write_json(tmp_path / "eligibility_test.json", report)
+    out = tmp_path / "h2_exact_best"
+    assert an.main(["h2", "--rows", str(bench), str(later), "--eligibility", str(elig_path), "--reference",
+                    str(screening), "--exact-best", *BEST, "--out", str(out)]) == 0
+    result = json.loads((out / "h2.json").read_text(encoding="utf-8"))
+    assert result["confirmatory"] is False and result["settings"]["exact_best"] == BEST
+    assert set(pd.read_csv(out / "instances.csv")["config_exact"]) == {"scip-aggr", f"exact_rep-{SIZE['C2']}"}

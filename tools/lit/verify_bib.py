@@ -159,11 +159,16 @@ def resolve_doi(doi: str) -> dict | None:
     title = csl.get("title") or ""
     if isinstance(title, list):
         title = title[0] if title else ""
-    parts = ((csl.get("issued") or {}).get("date-parts") or [[None]])[0]
-    year = parts[0] if parts else None
+    def first_year(date: dict | None) -> int | None:
+        parts = ((date or {}).get("date-parts") or [[None]])[0]
+        return parts[0] if parts else None
+
+    # `issued` is the earliest date, often the online-first one; a reference list gives the year of the printed volume
+    year = first_year(csl.get("issued"))
+    volume_year = first_year(csl.get("published-print")) or first_year((csl.get("journal-issue") or {}).get("published-print"))
     authors = csl.get("author") or []
     surname = norm_title((authors[0].get("family") or authors[0].get("literal") or "")) if authors else ""
-    return {"title": title, "year": year, "surname": surname, "via": "doi"}
+    return {"title": title, "year": year, "volume_year": volume_year, "surname": surname, "via": "doi"}
 
 
 _META = re.compile(r'<meta\s+name="([^"]+)"[^>]*?content="([^"]*)"', flags=re.I)
@@ -262,7 +267,7 @@ def verify_entry(entry: dict) -> dict:
     year_bib = re.search(r"\d{4}", entry.get("year", "") or entry.get("date", ""))
     if year_bib and meta.get("year"):
         dy = abs(int(year_bib.group()) - int(meta["year"]))
-        if dy > 1:
+        if dy > 1 and int(year_bib.group()) != meta.get("volume_year"):
             status = "FAIL" if status == "FAIL" else "WARN"
             res["notes"].append(f"year {year_bib.group()} vs registry {meta['year']}")
     elif not year_bib:

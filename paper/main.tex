@@ -9,9 +9,17 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{longtable}
+\usepackage[section]{placeins} % floats stay in the section that cites them (no table after the references)
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 \input{cif-macros}
+% an emergency pass of the line breaker only where a line would otherwise overflow (the bold title on the page of
+% the highlights cannot break "cardinality-constrained"); no other paragraph changes
+\setlength{\emergencystretch}{3em} % num-ok: typesetting length
+\newtheorem{proposition}{Proposition}
+\newproof{proof}{Proof}
 
 \journal{Computers \& Operations Research}
 
@@ -37,28 +45,26 @@ a pre-registered anytime benchmark}
             country={Russia}}
 
 \begin{abstract}
-Cardinality-constrained mean--variance portfolio selection is a standard test case for QUBO heuristics, but their
-comparisons with classical methods often rest on weak baselines, on the optimum of the binary surrogate as reference
-and on instances where the cardinality constraint may not bind. We report a
-pre-registered anytime benchmark of tuned QUBO pipelines (a sampler on the binary surrogate followed by convex
-refinement of the weights), open-source exact solvers and a local search on the true objective, all started from the
-same refined continuous relaxation, with equal budgets and one tuning protocol. That start was already
-within the target on \res{e2.a3.factor.min.pct}--\res{e2.a3.factor.max.pct}\% of the synthetic factor instances, where
-the remaining gaps were at most \res{e2.a3.c2.gstart.max.bp}~bp of certainty equivalent per year. On the non-trivial
-instances, the pipeline with a cardinality-preserving sampler approached the optimum faster than the open-source exact
-solvers (ratio of primal integrals \res{e2.h2}, \res{e2.level.pct}\% CI \res{e2.h2.ci.low}--\res{e2.h2.ci.high}),
-whereas pipelines with penalty samplers did not. Against local search it was faster on the typical factor instance but
-failed on a minority of instances, and local search was faster on average (\res{e2.h2b},
-\res{e2.h2b.ci.low}--\res{e2.h2b.ci.high}). Real samplers returned few distinct subsets per call, so their pools
-recovered less of the surrogate's loss than an oracle pool. Our
-exact solver needed in the median \res{e2.m11.t3.scip.median} and \res{e2.m11.t4.scip.median} times the best published
-times, so the first result concerns open-source solvers. Out of sample, on 49 industry portfolios, the best non-optimal
-support was equivalent to the optimum for minimum-variance portfolios; for mean--variance portfolios the comparison was
-inconclusive.
+Quadratic unconstrained binary optimisation (QUBO) heuristics for cardinality-constrained mean--variance portfolios are
+often compared with weak baselines, scored against their surrogate's optimum, or tested where cardinality may not bind.
+We report a pre-registered anytime benchmark of tuned QUBO pipelines (subsets sampled from a binary surrogate, then
+convex weights), open-source exact solvers and local search on the true objective, all starting from a common refined
+relaxation, with equal budgets and one tuning protocol. This start alone met the target on
+\res{e2.a3.factor.min.pct}--\res{e2.a3.factor.max.pct}\% of synthetic factor instances. On the remaining instances, a
+pipeline whose sampler preserves cardinality approached the optimum faster than open-source exact solvers (ratio of
+primal integrals after the common start: \res{e2.h2}, \res{e2.level.pct}\% CI \res{e2.h2.ci.low}--\res{e2.h2.ci.high}),
+though not on the typical S\&P~500 instance (descriptive); pipelines with the penalty samplers of our tuning space did
+not (post hoc). Local search was faster than the pipeline on average and the only method that reached the target on
+every instance. Real samplers fell short of an oracle pool: they returned few distinct subsets or missed the best ones.
+SCIP, our exact representative, took far longer than the best published times. Out of sample, in a regime of nearly
+fixed weights, the best non-optimal support was equivalent to the optimum for minimum-variance portfolios, though
+variance grew with the in-sample gap; for mean--variance portfolios the comparison was inconclusive.
 \end{abstract}
 
+\input{sections/highlights}
+
 \begin{keyword}
-portfolio optimization \sep cardinality constraints \sep QUBO \sep local search \sep anytime benchmarking \sep
+portfolio optimisation \sep cardinality constraints \sep QUBO \sep local search \sep anytime benchmarking \sep
 pre-registration
 \end{keyword}
 
@@ -74,17 +80,16 @@ pre-registration
 \input{sections/appendix}
 
 \section*{Data and code availability}
-The code, the configuration files, the registry of runs, the analysis outputs from which every number, table and figure
-of this paper is generated, and the frozen analysis plan with its RFC~3161 timestamp are available at
-\url{https://github.com/KonstantinPatrushev/qubo-ccmv-benchmark} (code under the MIT licence, results under CC BY 4.0) % num-ok: licence name
+The code, configuration files, registry of runs, analysis outputs from which every number, table and figure of this
+paper is generated, and the frozen analysis plan with its RFC~3161 timestamp are available at
+\url{https://github.com/KonstantinPatrushev/qubo-ccmv-benchmark}
+(code under the MIT licence, results under CC BY 4.0) % num-ok: licence name
 and archived on Zenodo, \url{https://doi.org/10.5281/zenodo.24218405}. The OR-Library problems are
-public~\cite{beasley1990orlibrary}. The 49 industry
-portfolios and their risk-free rate come from the data library of Kenneth
-French\footnote{\url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html}}, and the US
-risk-free rate is the series DTB3 of FRED\footnote{\url{https://fred.stlouisfed.org/series/DTB3}}. The membership of
-the S\&P~500 was reconstructed from public Wikipedia pages, and prices and volumes were downloaded from Yahoo Finance;
-these data are not redistributed, and the archive contains the code that downloads and builds them and the hashes of
-the files used.
+public~\cite{beasley1990orlibrary}. The 49 industry portfolios and their risk-free rate come from Kenneth French's data
+library\footnote{\url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html}}, and the US risk-free
+rate is the FRED series DTB3\footnote{\url{https://fred.stlouisfed.org/series/DTB3}}. S\&P~500 membership was
+reconstructed from public Wikipedia pages, and prices and volumes were downloaded from Yahoo Finance; these data are not
+redistributed, but the archive contains the code that downloads and builds them and the hashes of the files used.
 
 \section*{CRediT authorship contribution statement}
 \textbf{Sergey M. Avdoshin:} Conceptualization, Supervision, Writing -- review \& editing.
@@ -110,10 +115,10 @@ sectors.
 % Elsevier's template statement (policy page, read 2026-10-19); purposes from docs/AI_USE.md. The second sentence
 % becomes true only after the authors' own revision of the drafts — confirm before submission.
 During the preparation of this work, the authors used Claude Code (Anthropic) in order to search and screen the
-literature, to draft sections of the text from the authors' outline and the registered results, and to check the
-consistency of the text with the results and the references. After using this tool, the authors reviewed and edited
-the content as needed and take full responsibility for the content of the published article. The use of the same tool
-for code and analysis is described in Section~\ref{sec:code}. % accepted by the authors 2026-11-04; true at submission
+literature, to draft sections of the text from the authors' outline and the registered results, to edit the language,
+and to check the consistency of the text with the results and the references. After using this tool, the authors
+reviewed and edited the content as needed and take full responsibility for the content of the published article. The use
+of the same tool for code and analysis is described in Section~\ref{sec:code}. % accepted by the authors 2026-11-04; language editing added 2026-12-03 (authors); true at submission
 
 \bibliographystyle{elsarticle-num}
 \bibliography{refs}

@@ -14,13 +14,16 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import json
 import math
 import sys
 from collections.abc import Callable, Iterable, Mapping
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import numpy as np
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "paper" / "generated" / "numbers.tex"
@@ -38,10 +41,30 @@ E2_H2_SA = "results/E2/analysis/h2_sa_20261019"
 E2_H2_TABU = "results/E2/analysis/h2_tabu_20261019"
 E2_FIRST = "results/E2/analysis/first_quality_20261019"
 E2_PILOT = "configs/E2/pilot"
+#: the timed stages of RQ2 and H1c: one method run per row with its CPU and wall time (M11 keeps the solver's own clock)
+E2_TIMED = ("20261013-060150-E2-bench_orlib-52269a", "20261013-060152-E2-bench_boot-0de7d2",
+            "20261013-102613-E2-bench_factor-623b58", "20261013-111340-E2-bench_dense-4c5d69",
+            "20261013-111344-E2-h1c-9a1bbc", "20261013-121922-E2-cold-4a6d5e", "20261013-121926-E2-ttt-92bd5f",
+            "20261019-114815-E2-bench_exact_scip_aggr-8eb74c", "20261019-114816-E2-bench_exact_oa-a8dcc0")
+#: exploratory (ANALYSIS_PLAN §12, 2026-11-14): the share of trivial instances at other targets τ
+E2_A3_TAU = "results/E2/analysis/a3_tau_20261114"
+#: §12, 2026-11-22 (review of the manuscript by the scientific supervisor): precision and band, tuning, final gap, curves,
+#: and the repetition of a part of the bench (optional until it is analysed)
+E2_PRECISION = "results/E2/analysis/precision_20261122"
+E2_TUNING = "results/E2/analysis/tuning_20261122"
+E2_FINAL_GAP = "results/E2/analysis/final_gap_20261122"
+E2_CURVES_GAP = "results/E2/analysis/curves_20261122"
+E2_STABILITY = "results/E2/analysis/stability_20261122"
+#: the registered assembly of the US walk-forward (its folds: the coverage of the index members by data)
+E3_US_ASSEMBLY = "runs/20261012-225410-E3-assemble-us-25f399"
+#: the margins of H3a are values of the pilot (ANALYSIS_PLAN §12, 2026-10-12), recorded in the analysis config of E3
+E3_CONFIG = "configs/E3/analysis.yaml"
 # post hoc sensitivity of H2 to the exact baseline (ANALYSIS_PLAN §12, 2026-10-19; runs bench_exact_scip_aggr, bench_exact_oa)
 E2_EXACT_SENS = {"scipaggr": "results/E2/analysis/h2_exact_scip_aggr_20261019",
                  "oa": "results/E2/analysis/h2_exact_oa_20261019",
-                 "base": "results/E2/analysis/h2_exact_base_20261019"}  # the representative on the same inputs
+                 "base": "results/E2/analysis/h2_exact_base_20261019",  # the representative on the same inputs
+                 # §12, 2026-11-14 (review r2): on each instance the best of the three open-source exact configurations
+                 "best": "results/E2/analysis/h2_exact_best_20261114"}
 
 ROLES = {"exact_rep": "exact", "qubo_rep": "qubo", "ls": "ls"}
 CELLS = ("C1", "C2", "C3", "C4", "C5")
@@ -59,14 +82,25 @@ def sci(x: float, digits: int = 2) -> str:
     return rf"\ensuremath{{{mantissa}\times10^{{{int(exponent)}}}}}"
 
 
+def _half_up(x: float, decimals: int) -> Decimal:
+    """``x`` rounded half up to ``decimals`` places, from its value to 12 significant figures (so that 57.49999999999999,
+    the binary form of 57.5, rounds like 57.5)."""
+    return Decimal(f"{x:.12g}").quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)
+
+
 def sig(x: float, digits: int = 3) -> str:
-    """``x`` with ``digits`` significant figures, without an exponent between 1e-4 and 1e6 (``sci`` outside)."""
+    """``x`` with ``digits`` significant figures, without an exponent between 1e-4 and 1e6 (``sci`` outside). A value
+    that rounds up across a power of ten keeps ``digits`` figures (9.996 to two figures is 10, not 10.0)."""
     if x == 0:
         return "0"
     if not 1e-4 <= abs(x) < 1e6:
         return sci(x, digits)
-    decimals = max(0, digits - 1 - math.floor(math.log10(abs(x))))
-    text = f"{round(x, decimals):.{decimals}f}"
+    decimals = digits - 1 - math.floor(math.log10(abs(x)))
+    rounded = _half_up(x, max(0, decimals))
+    if rounded != 0 and math.floor(math.log10(abs(rounded))) > math.floor(math.log10(abs(x))):
+        decimals -= 1  # 9.996 -> 10.0 has gained a figure
+        rounded = _half_up(x, max(0, decimals))
+    text = f"{rounded:.{max(0, decimals)}f}"
     return rf"\ensuremath{{-}}{text[1:]}" if text.startswith("-") else text
 
 
@@ -86,8 +120,8 @@ def pval(p: float) -> str:
 
 
 def pct(share: float, decimals: int = 0) -> str:
-    """A share in percent, without the sign."""
-    return f"{100 * share:.{decimals}f}"
+    """A share in percent, without the sign; halves round up."""
+    return f"{_half_up(100 * share, decimals):.{decimals}f}"
 
 
 def count(n: float) -> str:
@@ -114,6 +148,14 @@ def _json(path: str) -> dict:
 def _csv(path: str) -> list[dict]:
     with (ROOT / path).open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
+
+
+def _rows(run_dir: Path) -> list[dict]:
+    """The raw rows of a registered run: ``results.jsonl``, or ``results.jsonl.gz`` as the public snapshot packs them."""
+    plain = run_dir / "results.jsonl"
+    with (plain.open(encoding="utf-8") if plain.exists()
+          else gzip.open(run_dir / "results.jsonl.gz", "rt", encoding="utf-8")) as f:
+        return [json.loads(line) for line in f if line.strip()]
 
 
 def _runs(inputs: Iterable[Mapping]) -> list[str]:
@@ -567,9 +609,272 @@ def review_r1(numbers: Numbers) -> None:
             add(f"e3.{names[row['key']]}.turnover2", sig(float(row["turnover_diff"]), 2))
 
 
+def review_r1_minor(numbers: Numbers) -> None:
+    """The minor points of the review r1 (2026-11-14): planned outputs and conditions the text did not report yet."""
+    # §12 B2 (exploratory): the residual of the sampler at m = 200, E_samp = E_prec + E_short, in units of τ; E_prec can be
+    # slightly negative (the pool of the sampler refines better than the oracle pool of the same size): the share of the
+    # short pool is then capped at 100
+    manifest = _json(f"{E1_H1A}/analysis_manifest.json")
+    tau = float(manifest["settings"]["tau"])
+    run = manifest.get("run")
+    add = numbers.block(f"{E1_H1A}/e_decomposition.csv", [run] if isinstance(run, str) else _runs([run] if run else []))
+    for row in _csv(f"{E1_H1A}/e_decomposition.csv"):
+        name = E1_SAMPLERS.get(row["config_id"])
+        if row["group"] != "all" or row["m"] != "200" or name not in ("sa", "tabu", "swap"):
+            continue
+        samp, short = float(row["e_samp_mean"]), float(row["e_short_mean"])
+        add(f"e1.samp.{name}.m200.tau", sig(samp / tau, 2))
+        add(f"e1.short.{name}.m200.share.pct", pct(min(1.0, short / samp)) if samp > 0 else "0")
+
+    # RQ3, the descriptive operators of the plan (§2, exploratory): (b) swaps of the support, (a) perturbation of the
+    # weights on the optimal support; the reach of the levels and the differences at the levels reached, with the
+    # percentile intervals of the joint bootstrap; for GMV the log variance ratio as the change of the variance in %
+    analysis = _json(f"{E3_ANALYSIS}/tables/analysis.json")
+    runs = [E3_ANALYSIS.split("/")[-1], *(m["source_run_id"] for m in analysis["meta"].values())]
+    add = numbers.block(f"{E3_ANALYSIS}/tables/operator_reach.csv", runs)
+    for row in _csv(f"{E3_ANALYSIS}/tables/operator_reach.csv"):
+        level = int(float(row["level"]))
+        if row["market"] == "ff49" and row["operator"] == "swap" and level in (10, 100):
+            add(f"e3.op.{row['arm'].lower()}.swap.g{level}.reach.pct", pct(float(row["share_reached"])))
+    add = numbers.block(f"{E3_ANALYSIS}/tables/operator_levels.csv", runs)
+    wanted = {("GMV", "swap", 25), ("GMV", "swap", 100), ("GMV", "perturb", 25), ("MV", "swap", 100), ("MV", "perturb", 50)}
+    for row in _csv(f"{E3_ANALYSIS}/tables/operator_levels.csv"):
+        arm, op, level = row["arm"], row["operator"], int(float(row["level"]))
+        if row["market"] != "ff49" or (arm, op, level) not in wanted:
+            continue
+        est, low, high = float(row["mean_difference"]), float(row["ci_pct_low"]), float(row["ci_pct_high"])
+        if arm == "GMV":
+            _interval(add, f"e3.op.gmv.{op}.g{level}.var.pct", *(100 * math.expm1(x) for x in (est, low, high)),
+                      fmt=lambda x: sig(x, 2))
+        else:
+            _interval(add, f"e3.op.mv.{op}.g{level}", est, low, high)
+
+    # the timed runs of RQ2 and H1c (minor 25): the highest 1-minute load average at the start or the end of a session
+    # of each run, and the CPU time over the wall time of every method run (single-threaded: below 1 means waiting)
+    add = numbers.block("runs/<timed runs of RQ2 and H1c>/manifest.json and results.jsonl", E2_TIMED)
+    peaks, ratios = [], []
+    for rid in E2_TIMED:
+        m = _json(f"runs/{rid}/manifest.json")
+        peaks.append(max(v for v in (m.get("loadavg_start_max"), m.get("loadavg_end_max")) if v is not None))
+        ratios += [r["method_cpu_s"] / r["method_wall_s"] for r in _rows(ROOT / "runs" / rid)
+                   if r.get("method_wall_s") and r.get("method_cpu_s") is not None]
+    add("e2.timing.load.min", sig(min(peaks)))
+    add("e2.timing.load.max", sig(max(peaks)))
+    add("e2.timing.nruns", count(len(ratios)))
+    add("e2.timing.cpuwall.min.pct", f"{100 * min(ratios):.2f}")
+    add("e2.timing.cpuwall.median.pct", f"{100 * float(np.median(ratios)):.3f}")
+
+    # §12, 2026-11-14 (review r1, M5; exploratory): the A3 sample classified again at τ = 1e-4 and 1e-2 by the gaps
+    # the screening recorded; the share of trivial instances is a lower bound (its maximum is given where some are open)
+    if (ROOT / E2_A3_TAU / "a3_tau.json").exists():
+        curve = _json(f"{E2_A3_TAU}/a3_tau.json")
+        add = numbers.block(f"{E2_A3_TAU}/a3_tau.json", curve["runs"])
+        for name, tau in (("t1e4", 1e-4), ("t1e2", 1e-2)):
+            at = {cell: next(c for c in points if c["tau"] == tau) for cell, points in curve["cells"].items()}
+            factor = [at[c]["share_trivial"] for c in ("C1", "C2", "C3")]
+            add(f"e2.a3tau.factor.{name}.min.pct", pct(min(factor)))
+            add(f"e2.a3tau.factor.{name}.max.pct", pct(max(factor)))
+            for cell in ("C4", "C5"):
+                add(f"e2.a3tau.{cell.lower()}.{name}.pct", pct(at[cell]["share_trivial"]))
+                if at[cell]["n_undecided"]:
+                    add(f"e2.a3tau.{cell.lower()}.{name}.max.pct", pct(at[cell]["share_trivial_max"]))
+                    add(f"e2.a3tau.{cell.lower()}.{name}.nundecided", count(at[cell]["n_undecided"]))
+
+    # the margin of the mean-variance arm (minor 23): Δ_SR = SESOI/σ*, σ* the pilot volatility of the optimum
+    cfg = yaml.safe_load((ROOT / E3_CONFIG).read_text(encoding="utf-8"))
+    add = numbers.block(f"{E3_CONFIG} (margins of the pilot, ANALYSIS_PLAN §12 2026-10-12)", [])
+    add("cfg.e3.sigma.star", sig(cfg["margins"]["sesoi"] / cfg["margins"]["delta_sr"]))
+
+
+def review_r2(numbers: Numbers) -> None:
+    """Review r2 of the manuscript (2026-11-14): context the summaries and the design need."""
+    # the factor cells at τ = 1e-2 (§12, 2026-11-14): the non-trivial instances left, and that target in bp CE
+    curve = _json(f"{E2_A3_TAU}/a3_tau.json")
+    add = numbers.block(f"{E2_A3_TAU}/a3_tau.json", curve["runs"])
+    at = {cell: next(c for c in points if c["tau"] == 1e-2) for cell, points in curve["cells"].items()}
+    add("e2.a3tau.factor.t1e2.nnontrivial", count(sum(at[c]["n_nontrivial"] for c in ("C1", "C2", "C3"))))
+    add("e2.a3tau.factor.n", count(sum(at[c]["n"] for c in ("C1", "C2", "C3"))))
+    report = _json(f"{E2_H2}/h2.json")
+    add = numbers.block(f"{E2_H2}/h2.json", _runs(report["inputs"]))
+    scales = [i["s_ref"] for i in report["instances"] if i["cell"] in ("C1", "C2", "C3")]
+    add("e2.tau1e2.bp.factor", sig(float(np.median(scales)) * 1e4 * 1e-2, 2))
+    # the ports and sizes of the non-trivial binding OR-Library points (C5)
+    c5 = [i for i in report["instances"] if i["cell"] == "C5"]
+    ports = sorted({int(str(i["cluster"]).removeprefix("port")) for i in c5})
+    sizes = sorted({int(i["n_assets"]) for i in c5})
+    add("e2.c5.ports.min", count(ports[0]))
+    add("e2.c5.ports.max", count(ports[-1]))
+    add("e2.c5.n.min", count(sizes[0]))
+    add("e2.c5.n.max", count(sizes[-1]))
+    # §12, 2026-11-14 (post hoc): how often outer approximation was the best open-source exact configuration in C1–C2
+    best = _json(f"{E2_EXACT_SENS['best']}/h2.json")
+    add = numbers.block(f"{E2_EXACT_SENS['best']}/instances.csv", _runs(best["inputs"]))
+    c12 = [r for r in _csv(f"{E2_EXACT_SENS['best']}/instances.csv") if r["cell"] in ("C1", "C2")]
+    add("e2.exactsens.best.c12.n", count(len(c12)))
+    add("e2.exactsens.best.c12.oa", count(sum(r["config_exact"] == "oa-highs" for r in c12)))
+    # the screening decides by the scale of the common start; its re-check against the certified scale (A1, (1))
+    elig = _json(f"{E2_PILOT}/eligibility_test.json")
+    add = numbers.block(f"{E2_PILOT}/eligibility_test.json", _runs(elig.get("inputs") or []))
+    check = elig["reference_check"]
+    add("e2.screen.refcheck.n", count(check["n_checked"]))
+    add("e2.screen.refcheck.flipped", count(len(check["flipped"])))
+    if check["flipped"]:
+        add("e2.screen.refcheck.gstart", sig(check["flipped"][0]["g_start"]))
+    # C5: how often the penalty samplers improved the common start (their estimates coincide there)
+    orlib = "runs/20261013-060150-E2-bench_orlib-52269a"
+    add = numbers.block(f"{orlib}/results.jsonl", [orlib.split("/")[-1]])
+    improved: dict[str, dict[str, int]] = {"sa": {}, "tabu": {}}
+    for r in _rows(ROOT / orlib):
+        role = next((x for x in (r.get("roles") or ()) if x in improved), None)
+        if r.get("cell") != "C5" or role is None:
+            continue
+        better = bool(r.get("trajectory")) and min(pt[1] for pt in r["trajectory"]) < r["start_f"] - 1e-12
+        improved[role][r["instance_id"]] = improved[role].get(r["instance_id"], 0) + better
+    add("e2.c5.sa.improved.runs", count(sum(improved["sa"].values())))
+    add("e2.c5.tabu.improved.runs", count(sum(improved["tabu"].values())))
+    add("e2.c5.tabu.improved.points", count(sum(v > 0 for v in improved["tabu"].values())))
+    add("e2.c5.tabu.improved.maxseeds", count(max(improved["tabu"].values())))
+    # the coverage of the US index members by data at the formation dates (§12, 2026-11-14, descriptive)
+    import pandas as pd
+
+    folds = pd.read_parquet(ROOT / E3_US_ASSEMBLY / "folds.parquet").sort_values("formation_date")
+    cfg = yaml.safe_load((ROOT / E3_CONFIG).read_text(encoding="utf-8"))
+    add = numbers.block(f"{E3_US_ASSEMBLY}/folds.parquet", [E3_US_ASSEMBLY.split("/")[-1]])
+    cov = folds["x_coverage"].to_numpy(dtype=float)
+    covered = cov >= float(cfg["stats"]["coverage_min"])
+    stays = covered[::-1].cumprod()[::-1].astype(bool)  # from here on every fold is covered
+    add("e3.us.coverage.first.pct", pct(cov[0]))
+    add("e3.us.coverage.last.pct", pct(cov[-1]))
+    add("e3.us.coverage.median.pct", pct(float(np.median(cov))))
+    add("e3.us.coverage.ge90.nfolds", count(int(covered.sum())))
+    add("e3.us.coverage.ge90.from.year", str(pd.Timestamp(folds["formation_date"].to_numpy()[stays][0]).year))
+    # the median by year of the formation date (§12, 2026-11-14); the text says it rose every year, so check that here
+    by_year = folds.assign(year=pd.to_datetime(folds["formation_date"]).dt.year).groupby("year")["x_coverage"].median()
+    if not by_year.is_monotonic_increasing:
+        raise ValueError("the yearly median coverage of the US universe is not increasing: revise the text")
+    add("e3.us.coverage.byyear.first.year", str(int(by_year.index[0])))
+    add("e3.us.coverage.byyear.first.pct", pct(float(by_year.iloc[0])))
+    add("e3.us.coverage.byyear.last.year", str(int(by_year.index[-1])))
+    add("e3.us.coverage.byyear.last.pct", pct(float(by_year.iloc[-1])))
+    # the US sensitivity on the covered folds: its estimate, besides its p-value
+    analysis = _json(f"{E3_ANALYSIS}/tables/analysis.json")
+    runs = [E3_ANALYSIS.split("/")[-1], *(m["source_run_id"] for m in analysis["meta"].values())]
+    add = numbers.block(f"{E3_ANALYSIS}/tables/analysis.json", runs)
+    add("e3.us.mv.sens.coverage", sig(analysis["arms"]["us-MV"]["sensitivity"]["coverage"]["h3a"]["estimate"]))
+    # M11 (review r2, minor 1): the time of SCIP split into building the model in Python and solving it
+    m11 = _json(f"{E2_M11}/m11.json")
+    (m11_run,) = _runs(m11["inputs"])
+    add = numbers.block(f"runs/{m11_run}/results.jsonl", [m11_run])
+    m11_rows = [r for r in _rows(ROOT / "runs" / m11_run)
+                if (r["method"]["name"] if isinstance(r["method"], dict) else r["method"]) == "scip"]
+    for table in ("T3", "T4"):
+        part = [r for r in m11_rows if r["table"] == table]
+        add(f"e2.m11.{table.lower()}.scip.build.median", sig(float(np.median([r["build_s"] for r in part])), 2))
+        add(f"e2.m11.{table.lower()}.scip.solve.median", sig(float(np.median([r["solve_s"] for r in part])), 2))
+    # RQ3: the cost of the exact enumeration of the best supports (FF49, every fold and arm of the confirmatory run)
+    ff49 = "runs/20261012-222900-E3-ff49_confirmatory-c6fdd6"
+    add = numbers.block(f"{ff49}/results.jsonl", [ff49.split("/")[-1]])
+    rows = [r for r in _rows(ROOT / ff49) if r.get("kbest_elapsed_s") is not None]
+    add("e3.kbest.nmiqp.median", median_count(float(np.median([len(r["kbest_solves"]) for r in rows]))))
+    add("e3.kbest.elapsed.median", sig(float(np.median([r["kbest_elapsed_s"] for r in rows])), 2))
+    add("e3.kbest.elapsed.max", count(round(max(r["kbest_elapsed_s"] for r in rows))))
+    add("e3.kbest.certified.pct", pct(float(np.mean([bool(r.get("kbest_all_certified")) for r in rows]))))
+    # H1a: the median of the paired differences next to their mean
+    manifest = _json(f"{E1_H1A}/analysis_manifest.json")
+    run = manifest.get("run")
+    add = numbers.block(f"{E1_H1A}/h1a.json", [run] if isinstance(run, str) else _runs([run] if run else []))
+    med = _json(f"{E1_H1A}/h1a.json")["difference"]["median"]
+    _interval(add, "e1.h1a.diff.median", med["estimate"], *med["ci"], fmt=gap)
+
+
 # --------------------------------------------------------------------------------------------
 # Command line
 # --------------------------------------------------------------------------------------------
+
+
+def review_supervisor(numbers: Numbers) -> None:
+    """The review of the manuscript by the scientific supervisor (§12, 2026-11-22; all descriptive or exploratory)."""
+    # M2, M3: precision of the pooled estimates and of the cells, the rule without its cap, the bands
+    p = _json(f"{E2_PRECISION}/precision.json")
+    add = numbers.block(f"{E2_PRECISION}/precision.json", _runs(_json(f"{E2_H2}/h2.json")["inputs"]))
+    for name, key in (("H2", "h2"), ("H2b", "h2b")):
+        part = p["pooled"][name]
+        add(f"e2.prec.{key}.factor", sig(part["factor"], 3))
+        add(f"e2.band.{key}.max", sig(part["band_max"], 3))
+        _interval(add, f"e2.bonf.{key}", part["ratio"], *part["bonferroni"]["ci_ratio"])
+    add("e2.bonf.level.pct", sig(100 * p["settings"]["bonferroni_level"], 3))
+    factor = [p["cells"][c][h]["factor"] for c in ("C1", "C2", "C3") for h in ("H2", "H2b")]
+    sds = [p["cells"][c][h]["sd_log"] for c in ("C1", "C2", "C3") for h in ("H2", "H2b")]
+    mde = [p["cells"][c][h]["detectable_ratio_n40"] for c in ("C1", "C2", "C3") for h in ("H2", "H2b")]
+    add("e2.prec.cells.factor.min", sig(min(factor), 2))
+    add("e2.prec.cells.factor.max", sig(max(factor), 2))
+    add("e2.prec.cells.sd.min", sig(min(sds), 2))
+    add("e2.prec.cells.sd.max", sig(max(sds), 2))
+    add("e2.prec.mde.min", sig(min(mde), 2))
+    add("e2.prec.mde.max", sig(max(mde), 2))
+    add("e2.prec.mde.c4", sig(max(p["cells"]["C4"][h]["detectable_ratio_n40"] for h in ("H2", "H2b")), 2))
+    rule = [p["cells"][c]["rule"]["n_uncapped"] for c in ("C1", "C2", "C3", "C4")]
+    add("e2.rule.nuncapped.min", count(min(rule)))
+    add("e2.rule.nuncapped.max", count(max(rule)))
+    # M5: the spread of the tuning criterion (calibration instances, 10 s)
+    tu = _json(f"{E2_TUNING}/tuning_spread.json")
+    add = numbers.block(f"{E2_TUNING}/tuning_spread.json", ["20261012-133206-E2-tune_screen-852735"])
+    sizes = ("100", "200", "400")
+    g = {s: tu["sizes"][s]["groups"] for s in sizes}
+    x = {s: tu["sizes"][s]["against_exact_winner"] for s in sizes}
+    swap_med = [g[s]["swap_sa/pi"]["ratio_to_winner"]["median"] for s in sizes]
+    add("e2.tunesens.swap.median.min", sig(min(swap_med), 2))
+    add("e2.tunesens.swap.median.max", sig(max(swap_med), 2))
+    add("e2.tunesens.swap.worst.max", sig(max(g[s]["swap_sa/pi"]["ratio_to_winner"]["worst"] for s in sizes), 2))
+    for s in sizes:
+        add(f"e2.tunesens.swap.winner.vsexact.n{s}", sig(x[s]["swap_sa/pi"]["winner"], 2))
+        add(f"e2.tunesens.swap.median.vsexact.n{s}", sig(x[s]["swap_sa/pi"]["median"], 3))
+    ls_med = [g[s]["ls/pi"]["ratio_to_winner"]["median"] for s in sizes]
+    add("e2.tunesens.ls.median.min", sig(min(ls_med), 2))
+    add("e2.tunesens.ls.median.max", sig(max(ls_med), 2))
+    add("e2.tunesens.ls.worst.vsexact.max", sig(max(x[s]["ls/pi"]["worst"] for s in sizes), 2))
+    ex_med = [g[s]["exact/pi"]["ratio_to_winner"]["median"] for s in sizes]
+    add("e2.tunesens.exact.median.min", sig(min(ex_med), 2))
+    add("e2.tunesens.exact.median.max", sig(max(ex_med), 2))
+    add("e2.tunesens.sa.ntie.min", count(min(g[s]["sa/pi"]["n_in_tie_band"] for s in sizes)))
+    add("e2.tunesens.sa.nconfigs", count(g["100"]["sa/pi"]["n_configs"]))
+    # m9: the gap of the incumbent at the budget
+    fg = _json(f"{E2_FINAL_GAP}/final_gap.json")
+    add = numbers.block(f"{E2_FINAL_GAP}/final_gap.json", _runs(fg["inputs"]))
+    tau = fg["settings"]["tau"]
+    for cell in ("C1", "C2", "C3", "C4", "C5"):
+        for role in ("exact", "qubo", "ls"):
+            part = fg["cells"][cell][role]
+            add(f"e2.fgap.{cell.lower()}.{role}.attarget", count(part["n_at_target"]))
+            add(f"e2.fgap.{cell.lower()}.{role}.n", count(part["n"]))
+    add("e2.fgap.c13.qubo.max.tau", sig(max(fg["cells"][c]["qubo"]["max"] for c in ("C1", "C2", "C3")) / tau, 2))
+    add("e2.fgap.c4.qubo.median.tau", sig(fg["cells"]["C4"]["qubo"]["median"] / tau, 2))
+    add("e2.fgap.c4.qubo.q3.tau", sig(fg["cells"]["C4"]["qubo"]["q3"] / tau, 2))
+    # m9: the cap min(1, ĝ) of PI⁺ never binds in a warm run, whose incumbent is never worse than the common start
+    add = numbers.block(f"{E2_H2}/instances.csv", _runs(_json(f"{E2_H2}/h2.json")["inputs"]))
+    add("e2.gstart.max", sig(max(float(r["g_start"]) for r in _csv(f"{E2_H2}/instances.csv")), 2))
+    # M6: the repetition of a part of the bench (once it is analysed)
+    path = ROOT / E2_STABILITY / "stability.json"
+    if path.exists():
+        st = _json(f"{E2_STABILITY}/stability.json")
+        add = numbers.block(f"{E2_STABILITY}/stability.json", _runs(st["inputs"]))
+        for role in ("exact", "qubo", "ls"):
+            part = st["roles"][role]
+            add(f"e2.stab.{role}.median", sig(part["median"], 3))
+            add(f"e2.stab.{role}.q1", sig(part["q1"], 3))
+            add(f"e2.stab.{role}.q3", sig(part["q3"], 3))
+            add(f"e2.stab.{role}.min", sig(part["min"], 2))
+            add(f"e2.stab.{role}.max", sig(part["max"], 2))
+            add(f"e2.stab.{role}.noutside", count(part["n_outside_band"]))
+        add("e2.stab.n", count(st["roles"]["qubo"]["n"]))
+        diffs = [abs(c["log_r_repeat"] - c["log_r_original"]) for c in st["cells"].values()]
+        diffs_b = [abs(c["log_rb_repeat"] - c["log_rb_original"]) for c in st["cells"].values()]
+        add("e2.stab.logr.diff.max", sig(max(diffs), 2))
+        add("e2.stab.logrb.diff.max", sig(max(diffs_b), 2))
+        timing = st["repeat_timing"]
+        add("e2.stab.cpuwall.min.pct", f"{100 * timing['cpu_over_wall_min']:.2f}")
+        if timing.get("load") and timing["load"].get("peak") is not None:
+            add("e2.stab.load.peak", sig(timing["load"]["peak"]))
 
 
 def generate() -> Numbers:
@@ -578,6 +883,9 @@ def generate() -> Numbers:
     e2(numbers)
     e3(numbers)
     review_r1(numbers)
+    review_r1_minor(numbers)
+    review_r2(numbers)
+    review_supervisor(numbers)
     keys = numbers.keys()
     duplicates = sorted({k for k in keys if keys.count(k) > 1})
     if duplicates:

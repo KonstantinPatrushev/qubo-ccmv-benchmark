@@ -15,7 +15,10 @@
 * ``tab_samplers.tex`` — post hoc: R and R_b with the penalty samplers in the place of the representative (§12,
   2026-10-19 (2));
 * ``tab_rq3_extra.tex`` — the context of H3a that §10 asks for: the doses of rank 2, the regime of the lower bound of
-  K, the block lengths and the paths after costs.
+  K, the block lengths and the paths after costs;
+* ``tab_precision.tex``, ``tab_final_gap.tex``, ``tab_tuning_spread.tex`` — the review of the manuscript by the
+  scientific supervisor (§12, 2026-11-22; descriptive): the precision of the estimates of RQ2 and their outcomes under
+  other bands, the gap of the incumbent at the budget, and the spread of the tuning criterion over the configurations.
 """
 
 from __future__ import annotations
@@ -80,7 +83,8 @@ def tab_rq2(out_dir: Path) -> Path:
         if variant == "primary":
             lines.append(r"\midrule")
     # post hoc: the exact class represented by another configuration (§12, 2026-10-19), when analysed
-    for name, label in (("scipaggr", "Exact: SCIP, aggressive heuristics"), ("oa", "Exact: OA in every cell")):
+    for name, label in (("scipaggr", "Exact: SCIP, aggressive heuristics"), ("oa", "Exact: OA in every cell"),
+                        ("best", "Exact: best per instance")):  # §12, 2026-11-14
         source = ROOT / pn.E2_EXACT_SENS[name] / "pooled.csv"
         if not source.exists():
             continue
@@ -138,23 +142,66 @@ def tab_rq3(out_dir: Path) -> Path:
     primary = analysis["arms"]["ff49-MV"]
     level_a = pn.pct(1 - 2 * primary["h3a"]["alpha"])  # TOST at α: the (1 − 2α) interval
     lines = [r"\begin{tabular}{lllll}", r"\toprule",
-             f"Market, arm & estimate [{level_a}\\% CI] & margin & $p_{{\\mathrm{{TOST}}}}$ & outcome \\\\",
+             f"Arm & estimate [{level_a}\\% CI] & $p_{{\\mathrm{{TOST}}}}$ & $p_{2}$ & outcome \\\\",
              r"\midrule"]
     for arm, label in names.items():
         part = analysis["arms"][arm]
         h3a = part["h3a"]
         holm = analysis.get("h3a_holm", {}).get(arm)
         p = pn.pval(holm["pvalue_tost_holm"]) + r"$^{*}$" if holm else pn.pval(h3a["pvalue_tost"])
-        lo_m, hi_m = h3a["margin"]
-        margin = f"$\\pm${pn.sig(hi_m)}" if abs(lo_m + hi_m) < 1e-12 else f"[{pn.sig(lo_m)}, {pn.sig(hi_m)}]"
+        # the plan's outcome table reads both tests; Holm adjusts each kind of p-value separately (§2 H3a, N3)
+        p2 = pn.pval(holm["pvalue_holm"]) + r"$^{*}$" if holm else pn.pval(h3a["pvalue"])
         lines.append(f"{label} & {pn.sig(h3a['estimate'])} [{pn.sig(h3a['ci_tost'][0])}, {pn.sig(h3a['ci_tost'][1])}] & "
-                     f"{margin} & {p} & {outcome.get(h3a['outcome'], h3a['outcome'])} \\\\")
+                     f"{p} & {p2} & {outcome.get(h3a['outcome'], h3a['outcome'])} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     return _write(out_dir, "tab_rq3.tex", lines)
 
 
 def _max_ratio(x: float) -> str:
     return pn.median_count(x) if x >= 100 else pn.sig(x, 2)
+
+
+TUNING_ROLES = {"exact_rep": "Exact", "qubo_rep": "swap-SA (QUBO)", "ls": "Local search", "sa": "SA (penalty)",
+                "tabu": "Tabu (penalty)", "h1c_sa": "SA, H1c", "h1c_tabu": "Tabu, H1c"}
+
+
+def _plural(n: int, word: str) -> str:
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+def _tuned_cell(role: str, c: dict) -> str:
+    """One selected configuration in a few words."""
+    if role == "exact_rep":
+        if c["id"].startswith("oa"):
+            return "OA (HiGHS)"
+        diag = {"mineig": r"$\lambda_{\min}$", "sdp": "SDP"}.get(c.get("diag"), c.get("diag"))
+        sym = ", symmetry off" if c.get("usesymmetry") == 0 else ""
+        return f"SCIP, {c.get('formulation')} ({diag}){sym}"
+    if role in ("qubo_rep",):
+        return f"{c['num_reads_b']} reads, {c['num_sweeps']} sweeps, $m_b = {c['m_b']}$"
+    if role == "ls":
+        return f"{_plural(c['num_restarts'], 'restart')}, {c['improvement']} impr."
+    if role in ("sa", "h1c_sa"):
+        return (f"{c['num_reads_b']} reads, {c['num_sweeps']} sweeps, $\\beta$ {c['beta']}, pen.~{c['penalty']:g}, "
+                f"$m_b = {c['m_b']}$")
+    if role in ("tabu", "h1c_tabu"):
+        return f"{_plural(c['num_restarts_b'], 'restart')}, tenure {c['tenure']}, pen.~{c['penalty']:g}, $m_b = {c['m_b']}$"
+    raise ValueError(f"no format for the role {role!r}")
+
+
+def tab_tuning(out_dir: Path) -> Path:
+    """The tuning spaces of the plan and the configurations the pilot selected, by size (configs/E2/pilot/tuned.json;
+    review r2, R2-M4)."""
+    tuned = json.loads((ROOT / pn.E2_PILOT / "tuned.json").read_text(encoding="utf-8"))
+    sizes = sorted(tuned["sizes"], key=int)
+    spec = "p{0.13\\textwidth}" + "p{0.25\\textwidth}" * len(sizes)
+    lines = [f"\\begin{{tabular}}{{{spec}}}", r"\toprule",
+             "Method & " + " & ".join(f"$N = {n}$" for n in sizes) + r" \\", r"\midrule"]
+    for role, label in TUNING_ROLES.items():
+        cells = [_tuned_cell(role, tuned["sizes"][n]["roles"][role]) for n in sizes]
+        lines.append(f"{label} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return _write(out_dir, "tab_tuning.tex", lines)
 
 
 def tab_rq2_inst(out_dir: Path) -> Path:
@@ -241,7 +288,90 @@ def tab_rq3_extra(out_dir: Path) -> Path:
     return _write(out_dir, "tab_rq3_extra.tex", lines)
 
 
-TABLES = (tab_rq2, tab_exact, tab_m11, tab_rq3, tab_rq2_inst, tab_samplers, tab_rq3_extra)
+def tab_precision(out_dir: Path) -> Path:
+    """§12, 2026-11-22 (M2, M3): the precision of the cells (cluster means of log R and log R_b), the smallest ratio a
+    cell of 40 resolves, the sample size of the rule without its cap; the pooled estimates under 95 % and 97.5 %
+    intervals and the largest band that keeps their outcome."""
+    p = json.loads((ROOT / pn.E2_PRECISION / "precision.json").read_text(encoding="utf-8"))
+    lines = [r"\begin{tabular}{lrrrrrrr}", r"\toprule",
+             r" & & \multicolumn{2}{c}{SD of the log ratio} & \multicolumn{2}{c}{interval, $\times$} & "
+             r"detectable & rule \\",
+             r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}",
+             r"Cell & clusters & $R$ & $R_b$ & $R$ & $R_b$ & at $n = 40$ & without cap \\", r"\midrule"]
+    for cell in ("C1", "C2", "C3", "C4", "C5"):
+        e = p["cells"][cell]
+        rule = e.get("rule")
+        mark = "$^{\\dagger}$" if not e["in_pooled"] else ""
+        lines.append(f"{cell}{mark} & {e['n_clusters']} & {pn.sig(e['H2']['sd_log'], 2)} & {pn.sig(e['H2b']['sd_log'], 2)} & "
+                     f"{pn.sig(e['H2']['factor'], 2)} & {pn.sig(e['H2b']['factor'], 2)} & "
+                     f"{pn.sig(max(e['H2']['detectable_ratio_n40'], e['H2b']['detectable_ratio_n40']), 2) if cell != 'C5' else '--'} & "
+                     f"{pn.count(rule['n_uncapped']) if rule else '--'} \\\\")
+    lines += [r"\midrule",
+              r"Pooled & \multicolumn{2}{l}{95\,\% interval} & \multicolumn{2}{l}{97.5\,\% interval} & "
+              r"\multicolumn{3}{l}{outcome kept up to the band} \\", r"\midrule"]
+    for name, label in (("H2", "$R$ (H2)"), ("H2b", "$R_b$ (H2b)")):
+        part = p["pooled"][name]
+        low, high = part["ci_ratio"]
+        blow, bhigh = part["bonferroni"]["ci_ratio"]
+        lines.append(f"{label} & \\multicolumn{{2}}{{l}}{{{pn.sig(part['ratio'])} [{pn.sig(low)}, {pn.sig(high)}]}} & "
+                     f"\\multicolumn{{2}}{{l}}{{[{pn.sig(blow)}, {pn.sig(bhigh)}]}} & "
+                     f"\\multicolumn{{3}}{{l}}{{$\\times${pn.sig(part['band_max'], 3)}}} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return _write(out_dir, "tab_precision.tex", lines)
+
+
+def _tau(x: float, tau: float) -> str:
+    return "${<}0.01$" if x / tau < 0.01 else pn.sig(x / tau, 2)
+
+
+def tab_final_gap(out_dir: Path) -> Path:
+    """§12, 2026-11-22 (m9): the gap of the incumbent at the budget (median over the seeds per instance), in units of
+    the target τ: the instances at the target and the median and largest final gap per cell and representative."""
+    fg = json.loads((ROOT / pn.E2_FINAL_GAP / "final_gap.json").read_text(encoding="utf-8"))
+    tau = fg["settings"]["tau"]
+    lines = [r"\begin{tabular}{lrrrrrrrr}", r"\toprule",
+             r" & \multicolumn{2}{c}{exact} & \multicolumn{3}{c}{QUBO pipeline} & \multicolumn{3}{c}{local search} \\",
+             r"\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-9}",
+             r"Cell & at $\tau$ & max & at $\tau$ & median & max & at $\tau$ & median & max \\", r"\midrule"]
+    for cell in ("C1", "C2", "C3", "C4", "C5"):
+        c = fg["cells"][cell]
+        mark = "$^{\\dagger}$" if cell == "C4" else ""
+        e, q, ls = c["exact"], c["qubo"], c["ls"]
+        lines.append(f"{cell}{mark} & {e['n_at_target']}/{e['n']} & {_tau(e['max'], tau)} & "
+                     f"{q['n_at_target']}/{q['n']} & {_tau(q['median'], tau)} & {_tau(q['max'], tau)} & "
+                     f"{ls['n_at_target']}/{ls['n']} & {_tau(ls['median'], tau)} & {_tau(ls['max'], tau)} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return _write(out_dir, "tab_final_gap.tex", lines)
+
+
+def tab_tuning_spread(out_dir: Path) -> Path:
+    """§12, 2026-11-22 (M5; exploratory): the tuning criterion of the configuration of median rank and of the worst one
+    over that of the winner, by class and size, and the swap-SA and local-search configurations against the best exact
+    configuration (calibration instances, 10 s)."""
+    tu = json.loads((ROOT / pn.E2_TUNING / "tuning_spread.json").read_text(encoding="utf-8"))
+    sizes = ("100", "200", "400")
+    g = {s: tu["sizes"][s]["groups"] for s in sizes}
+    x = {s: tu["sizes"][s]["against_exact_winner"] for s in sizes}
+    lines = [r"\begin{tabular}{llrrr}", r"\toprule",
+             r"Class & Ratio of criteria & $N = 100$ & $N = 200$ & $N = 400$ \\", r"\midrule"]
+    labels = (("exact/pi", "exact class"), ("swap_sa/pi", "swap-SA"), ("ls/pi", "local search"),
+              ("tabu/pi", "tabu search"), ("sa/pi", "SA (penalty)"))
+    for group, label in labels:
+        first = True
+        for what in ("median", "worst"):
+            vals = " & ".join(pn.sig(g[s][group]["ratio_to_winner"][what], 2) for s in sizes)
+            lines.append(f"{label if first else ''} & {what} / winner & {vals} \\\\")
+            first = False
+        if group in ("swap_sa/pi", "ls/pi"):
+            for what, digits in (("winner", 2), ("median", 3), ("worst", 2)):
+                vals = " & ".join(pn.sig(x[s][group][what], digits) for s in sizes)
+                lines.append(f" & {what} / best exact & {vals} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return _write(out_dir, "tab_tuning_spread.tex", lines)
+
+
+TABLES = (tab_rq2, tab_exact, tab_m11, tab_rq3, tab_rq2_inst, tab_samplers, tab_rq3_extra, tab_tuning,
+          tab_precision, tab_final_gap, tab_tuning_spread)
 
 
 def main(out_dir: Path | None = None) -> list[Path]:

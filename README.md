@@ -20,38 +20,89 @@ its own DOI).
 - `results/E1`, `results/E2`, `results/E3` — the outputs of the analyses that the paper reads.
 - `docs/ANALYSIS_PLAN.md` — the pre-registered analysis plan (frozen on 8 October 2026), with the dated deviation
   log in section 12 (in Russian); `docs/prereg/` — the frozen copy and its RFC 3161 timestamp (`.tsq`, `.tsr`).
-- `paper/` — the LaTeX sources; `paper/generated/` — numbers, tables and figures written by `scripts/paper_numbers.py`,
-  `scripts/paper_tables.py` and `scripts/paper_figures.py`; `paper/refs.bib` is written by `scripts/paper_refs.py`
-  from the bibliographies `docs/lit/*.bib`, every entry checked by `tools/lit/verify_bib.py`.
+- `paper/` — the LaTeX sources; `paper/generated/` — numbers, tables, figures and the plain text of the highlights,
+  written by `scripts/paper_numbers.py`, `scripts/paper_tables.py`, `scripts/paper_figures.py` and
+  `scripts/paper_highlights.py`; `paper/refs.bib` is written by `scripts/paper_refs.py` from the bibliographies
+  `docs/lit/*.bib`, every entry checked by `tools/lit/verify_bib.py`.
 - `tests/` — unit tests (pytest).
 
 ## Environment
 
 ```bash
-conda env create -f environment.yml        # Python 3.11; exact versions (linux-64): environment.lock.yml
+conda env create -f environment.yml        # Python 3.11, the versions of the computational packages are pinned
 conda activate cif
 pip install -e .
 python scripts/unpack_runs.py               # optional: the raw rows of the runs, read by some tests and the analyses
-python -m pytest tests -q                   # tests that need the data sets or the unpacked rows skip without them
+python -m pytest tests                      # pyproject.toml adds -q; a second -q would hide the summary line
 ```
+
+`environment.lock.yml` lists the exact build of the run server (linux-64); on other platforms `environment.yml` gives
+the same versions of the computational packages. Tests that need the data sets, the unpacked rows or Linux (the pinning
+of jobs to cores) skip. Tests with time limits of the solvers can fail on a loaded machine: run the suite alone.
 
 ## The paper's numbers, tables and figures
 
 ```bash
 python scripts/paper_numbers.py --check     # paper/generated/numbers.tex is what the registered analyses give
-python scripts/paper_tables.py && python scripts/paper_figures.py
-cd paper && latexmk -pdf main.tex
+python scripts/paper_tables.py && python scripts/paper_figures.py   # git status stays clean: the same files
+python scripts/paper_highlights.py --check  # the highlights: three to five items of at most 85 characters
+cd paper && latexmk -pdf main.tex           # needs latexmk and BibTeX (TeX Live; on macOS /Library/TeX/texbin in PATH)
 ```
 
-## Re-running the analyses and the experiments
+## Re-running the analyses
+
+Unpack the raw rows first (`python scripts/unpack_runs.py`). The commands below re-run the analyses of the paper from
+the registered runs into `rerun/` (`--out` of `h1c` is a file, of the others a directory). An independent re-run from
+this archive (14 November 2026) gave the archived numbers of H2, H1c and of the shares at other targets exactly, and
+those of H1a up to floating-point noise (relative 1e-12 in the estimates of the mixed models, below 1e-18 in quantities
+that are zero); the SHA-256 of the output files in `analysis_manifest.json` therefore differ: compare the values
+(`h2.json`, `h1c.json`, `h1a.json`, `a3_tau.json`), not the hashes.
 
 ```bash
-python scripts/unpack_runs.py               # results.jsonl.gz -> results.jsonl in every run directory
+# H2 and H2b (RQ2) -> results/E2/analysis/h2_20261017
+python -m cif.experiments.e2_analysis h2 \
+  --rows runs/20261013-102613-E2-bench_factor-623b58 runs/20261013-060150-E2-bench_orlib-52269a \
+         runs/20261013-060152-E2-bench_boot-0de7d2 runs/20261013-111340-E2-bench_dense-4c5d69 \
+  --eligibility configs/E2/pilot/eligibility_test.json --eligibility-dense configs/E2/pilot/eligibility_dense.json \
+  --reference runs/20261012-203423-E2-elig_test-e009b3 runs/20261013-032118-E2-elig_test-e009b3 \
+              runs/20261012-231305-E2-elig_dense-2983d4 \
+  --cold runs/20261013-121922-E2-cold-4a6d5e --out rerun/h2
+# H1c (RQ1, on instances of RQ2) -> results/E2/analysis/h1c_20261013
+python -m cif.experiments.e2_analysis h1c --rows runs/20261013-111344-E2-h1c-9a1bbc \
+  --eligibility configs/E2/pilot/eligibility_test.json \
+  --reference runs/20261012-203423-E2-elig_test-e009b3 runs/20261013-032118-E2-elig_test-e009b3 \
+  --out rerun/h1c/h1c.json
+# H1a (RQ1), Holm over H1a and H1c with the p-value of H1c from h1c.json (field p_value)
+#   -> results/E1/analysis/20261012-160311-E1-attribution-0dc89f-holm (see configs/E1/README.md)
+python -m cif.experiments.e1_analysis --run runs/20261012-160311-E1-attribution-0dc89f --config configs/E1/analysis.yaml \
+  --h1c-p 5.421010862427522e-20 --out rerun/e1
+# the share of trivial instances at other targets (exploratory) -> results/E2/analysis/a3_tau_20261114
+python -m cif.experiments.e2_analysis a3-tau \
+  --eligibility configs/E2/pilot/eligibility_test.json configs/E2/pilot/eligibility_dense.json --out rerun/a3_tau
+# descriptive and post hoc analyses of RQ2 recorded in the plan on 22 November 2026 -> results/E2/analysis/*_20261122
+python -m cif.experiments.e2_posthoc precision --h2 results/E2/analysis/h2_20261017 \
+  --n-rule configs/E2/pilot/n_rule.json --out rerun/precision
+python -m cif.experiments.e2_posthoc tuning --screen configs/E2/pilot/screen.json --out rerun/tuning
+for c in final-gap curves; do
+  python -m cif.experiments.e2_posthoc $c \
+    --rows runs/20261013-102613-E2-bench_factor-623b58 runs/20261013-060150-E2-bench_orlib-52269a \
+           runs/20261013-060152-E2-bench_boot-0de7d2 runs/20261013-111340-E2-bench_dense-4c5d69 \
+    --eligibility configs/E2/pilot/eligibility_test.json --eligibility-dense configs/E2/pilot/eligibility_dense.json \
+    --reference runs/20261012-203423-E2-elig_test-e009b3 runs/20261013-032118-E2-elig_test-e009b3 \
+                runs/20261012-231305-E2-elig_dense-2983d4 \
+    --h2 results/E2/analysis/h2_20261017 --out rerun/$c
+done
+python -m cif.experiments.e2_posthoc stability --original runs/20261013-102613-E2-bench_factor-623b58 \
+  --repeat runs/20261125-180205-E2-stability-eeeaa6 --eligibility configs/E2/pilot/eligibility_test.json \
+  --reference runs/20261012-203423-E2-elig_test-e009b3 runs/20261013-032118-E2-elig_test-e009b3 --out rerun/stability
 ```
 
-The analyses are run with `python -m cif.experiments.e1_analysis`, `python -m cif.experiments.e2_analysis` and
-`python -m cif.experiments.e3_analysis` on the registered runs; the exact commands and run identifiers are in
-`configs/E2/README.md` and in the `inputs` field of every analysis report (`results/**/**.json`).
+The secondary and post hoc analyses of RQ2 (`secondary`, `ttt-curves`, `delay`, `first-quality`, `m11`, and `h2` with
+`--qubo-role` or `--exact-config`) take their runs from the `inputs` field of each report in `results/E2/analysis/`;
+`configs/E2/README.md` describes every command. The analysis of RQ3 (`python -m cif.experiments.e3_analysis`,
+`configs/E3/README.md`) takes a few hours: its calibrations of the block length dominate.
+
+## Re-running the experiments
 
 The experiments need the data sets, which are not redistributed: the 49 industry portfolios and their risk-free rate
 (Kenneth French data library; `scripts/data/build_ff49.py`), the US risk-free rate (FRED, series DTB3;
@@ -65,7 +116,7 @@ most 16 single-threaded jobs pinned to physical cores, as in the paper).
 ## Notes
 
 - The runs were made from the development repository; `manifest.json` records its commit (`git_sha`). This snapshot
-  is commit `fd91875` of that repository. Its history is not public.
+  is commit `630be1b` of that repository. Its history is not public.
 - Some documentation (the analysis plan, comments in configurations) is in Russian.
 - The use of an AI coding assistant is described in the paper (Section 4.6 and the declaration).
 

@@ -5,11 +5,12 @@
 \appendix
 
 \section{Deviations from the pre-registered plan}\label{app:deviations}
+\setcounter{table}{0}
 
-Table~\ref{tab:deviations} lists the entries of the deviation log that bear on the results, in the order of their
-dates (October 2026). Each entry was recorded with its reason before the rows it affects were analysed, except those
-marked $^{\ast}$: these were recorded after an audit or a review had seen the affected rows, and they interpret or
-correct, but do not change, the estimates.
+Table~\ref{tab:deviations} lists the entries of the deviation log that bear on the results, in date order (October
+and November 2026). Each entry was recorded with its reason before the rows it affects were analysed, except those
+marked $^{\ast}$, which were recorded after an audit or a review had seen the affected rows; these interpret the
+results or correct a record without changing any estimate.
 
 % a longtable: the log does not fit on one page
 {\footnotesize\setlength{\tabcolsep}{3pt}
@@ -26,63 +27,87 @@ Date & Change & Reason & Affects \\
 \endhead
 \bottomrule
 \endlastfoot
-11 Oct & Runs on a shared server: at most 16 single-threaded jobs pinned to physical cores, load recorded, instead of
-an exclusive machine & no exclusive machine available & timings of RQ2, H1c \\
-11 Oct & Public timestamp by an RFC~3161 service instead of an archive deposit & practical & none \\
-11 Oct & Methods are compared only on non-trivial instances, decided at the reference stage before any method runs
-& on the calibration instances the common start was within the target on most instances; the outcome
-``equivalent'' would have been fixed by the composition of the cells & H2, H2b, H1c, tuning \\
+11 Oct & Runs on a shared server instead of an exclusive machine: at most 16 single-threaded jobs pinned to physical
+cores, load recorded & no exclusive machine available & timings of RQ2, H1c \\
+11 Oct & Public timestamp from an RFC~3161 service instead of an archive deposit & practical & none \\
+11 Oct & Methods are compared only on instances classified as non-trivial at the reference stage, before any method
+runs & the common start was within the target on most calibration instances; the outcome ``equivalent'' would have
+been fixed by the composition of the cells & H2, H2b, H1c, tuning \\
 11 Oct & Primary measure $\mathrm{PI}^{+}$, the integral after the common start & the common term $t_0/T$ bounds every
 ratio & H2, H2b, tuning \\
 11 Oct & New estimate: the share of trivial instances per cell (A3) & a direct answer to when solver quality matters &
 RQ2 (wording) \\
-11 Oct & Sensitivities: the integral from the first improvement of the start and cold runs without the start; the
-confined primal integral dropped & the planned variant is not computable from warm runs & H2, H2b (sensitivities) \\
-11 Oct & H1c on non-trivial instances; differences below $10^{-8}s$ are zeros & on trivial instances both pipelines sit
-at the start or the optimum & H1c \\
-11 Oct & RQ1: the work of a tabu call is counted in reads; the residual of the sampler is reported with the size of
-its pool and split into precision and the cost of a short pool; reference configurations at $N \le 24$, where nothing
-was tuned & one call of a sampler returns few distinct subsets & RQ1 estimates (not H1a, H1c) \\
-11 Oct & C4 descriptive (the $\lambda$ rule admitted no value) and run at $\lambda = 20$ & rule of the plan & composition
-of the pooled estimate \\
-12 Oct & D1 screened on its 40 planned seeds with a 600~s limit & SCIP barely progresses on dense instances & D1 only \\
+11 Oct & Sensitivities: $\gamma = 1$ until the first improvement of the start, and cold runs without the start; the
+confined primal integral dropped & the planned variant is not computable from warm runs; the definition of the
+confined integral had not been checked against its source & H2, H2b (sensitivities) \\
+11 Oct & H1c on non-trivial instances; differences below $10^{-8}s$ count as zero & on trivial instances both
+pipelines sit at the start or the optimum & H1c \\
+11 Oct & RQ1: the work of a tabu call is counted in reads; the residual of the sampler is reported with its pool size
+and split into precision and the cost of a short pool; reference configurations at $N \le 24$, where nothing was
+tuned & one sampler call returns few distinct subsets & RQ1 estimates (not H1a, H1c) \\
+11 Oct & C4 descriptive: the $\lambda$ rule admitted no value & rule of the plan & composition of the pooled
+estimate \\
+12 Oct & C4, as a descriptive cell, run at the largest candidate $\lambda = 20$ & audit of the first checkpoint & C4
+(description) \\
+12 Oct & D1 screened on its 40 planned instances (20 seeds at each size) with a 600~s limit % num-ok: design of D1
+& SCIP barely progresses on dense instances & D1 only \\
 12 Oct & H1c reads narrowly: in the frozen grid, single-flip annealing is held by the penalty barrier and never improved
-the start on calibration & audit of the first checkpoint & H1c (interpretation) \\
-12 Oct & The real solvers of RQ3 receive the common start, so the path of annealing in H3c is the path of the start &
-comparable solvers at one start & H3c \\
-12 Oct & A batch of tabu search in RQ2 has 10 reads, a constant outside the tuning space; one tabu configuration of H1c
-was chosen by its number from an exact tie & disclosure (audit of the first checkpoint) & H1c \\
+the start on the calibration instances & audit of the first checkpoint & H1c (interpretation) \\
+12 Oct & The real solvers of RQ3 receive the common start, so the annealing path in H3c is that of the start & solvers
+comparable at one start & H3c \\
+12 Oct & In RQ2 a tabu batch has 10 reads, a constant outside the tuning space; one tabu configuration of H1c was chosen
+from an exact tie by its number & disclosure (audit of the first checkpoint) & H1c \\
 12 Oct & The regime of nearly fixed weights on FF49 ($K u$ close to one) is reported & seen on the pilot & RQ3
 (interpretation) \\
 12 Oct & Readings of the estimators of H2, H2b and the secondary analyses fixed in code before the bench runs & the
 plan left them open & H2, H2b, secondary \\
 12 Oct & US sensitivity without irregular adjustment days excludes a stock only from the folds whose windows contain
 such a day & the earlier reading selected on a future event & H3a sensitivity \\
-17 Oct$^{\ast}$ & A warning and a post-hoc estimate without the cell for pooled cells with fewer than five clusters
-(C5) & audit of the confirmatory stages & H2b (interpretation) \\
-17 Oct$^{\ast}$ & A certificate of any screening round counts; the analyses were recomputed & a merge of two rounds
+17 Oct$^{\ast}$ & For pooled cells with fewer than five clusters (C5), a warning and a post hoc estimate without the
+cell & audit of the confirmatory stages & H2b (interpretation) \\
+17 Oct$^{\ast}$ & A certificate from any screening round counts; the analyses were recomputed & a merge of two rounds
 lost one certificate; no ratio changed & reference type of one instance \\
 17 Oct & Time-to-target curves, the delay to the first own solution and the validation of the exact stack, with their
-readings fixed before the rows were read & outputs of the plan not yet reported & secondary analyses of RQ2 \\
+readings fixed before the rows were read & planned outputs not yet reported & secondary analyses of RQ2 \\
 17 Oct & The delay of local search is read from its trajectory, not from a field that marked the first refinement of a
 partial subset & audit of the confirmatory stages & delay (secondary) \\
-18 Oct & The verdict of the validation reads the times of SCIP, the representative at these sizes; recorded before
-the run, after exploratory runs outside the registry in which outer approximation was faster & the rule judges the
-baseline of H2 & validation of the exact stack \\
+18 Oct & The validation verdict uses the times of SCIP, the representative at these sizes; recorded before the run but
+after unregistered exploratory runs in which outer approximation was faster & the rule judges the baseline of H2 &
+validation of the exact stack \\
 18 Oct & The Russian market (exploratory) is left out of this paper & scope of the journal paper & RQ3 (exploratory) \\
 19 Oct & Post hoc descriptions: the distribution of $R$ and $R_b$ over the instances$^{\ast}$; the penalty samplers in
-the place of the representative; the first own portfolio against the common start (the last two recorded before
-they were computed) & review of the manuscript & RQ2 (description) \\
+place of the representative; the first own portfolio against the common start (the last two recorded before they
+were computed) & review of the manuscript & RQ2 (description) \\
 19 Oct & Post hoc sensitivity of H2 to the exact baseline: new runs of SCIP with aggressive primal heuristics (C1--C5)
 and of outer approximation (C1, C2, C4, C5) on the same instances, recorded before the runs & review of the
 manuscript & RQ2 (sensitivity) \\
+14 Nov & Exploratory: the share of trivial instances at $\tau = 10^{-4}$ and $10^{-2}$, by the gaps that the
+screening recorded, without rescanning; recorded before it was computed & review of the manuscript & A3 (description) \\
+14 Nov & Post hoc: H2 against the best of the three open-source exact configurations on each instance, chosen ex post;
+recorded before it was computed & review of the manuscript & RQ2 (sensitivity) \\
+14 Nov & Descriptive: the data coverage of the US index members, by year of the formation date; recorded before it
+was computed & review of the manuscript & RQ3 (US, description) \\
+14 Nov$^{\ast}$ & Planned outputs not produced: Berthold's primal gap (secondary), a validation on the MINLPLib
+portfolio instances, and a check of $\mathbf{1}^{\top} z = K$ against the original text of Chang et al. & a check of the
+plan against the paper & disclosure \\
+22 Nov & Descriptive: the precision of the RQ2 estimates, their outcomes under a Bonferroni correction over H2 and H2b
+and under other bands; recorded before it was computed & review of the manuscript by a co-author & RQ2
+(description) \\
+22 Nov & Exploratory: the spread of the tuning criterion over the configurations of each class, from the registered
+tuning screen; recorded before it was computed & the same review & RQ2 (description) \\
+22 Nov & Descriptive: the gap of the incumbent at the end of the budget and over time, and a figure of the performance
+profiles; recorded before it was computed & the same review & RQ2 (description) \\
+22 Nov & Descriptive: a repetition of 30 bench instances in another session, % num-ok: size of the repetition
+to check the stability of the timings; recorded before the run & the same review & RQ2 (description) \\
 \end{longtable}}
 
 \section{Relation to the earlier study}\label{app:prior}
+\setcounter{table}{0}
 
 Table~\ref{tab:prior} compares the present design with that of our earlier study of the same
-pipeline~\cite{avdoshin2026discrete}. The results of the earlier study are not reused: where the present design answers one of its questions,
-the answer comes from the new runs.
+pipeline~\cite{avdoshin2026discrete}. The rows on the US universe and the out-of-sample evaluation describe the
+earlier study as it was computed, which differs from its published description. The results of the earlier study are
+not reused: where the present design answers one of its questions, the answer comes from the new runs.
 
 % a longtable, so that the table stays in this appendix and does not float behind the references
 {\footnotesize\setlength{\tabcolsep}{3pt}
@@ -101,24 +126,279 @@ Aspect & Earlier study & This paper \\
 \endlastfoot
 Sources of the gap & three candidate sources (formulation, sampler, penalty calibration) named, not separated &
 the ceiling of the surrogate and the residual of the sampler, against certified optima (RQ1) \\
-Instances & synthetic covariance whose volatilities grow with $N$, with near-zero correlations; on the S\&P~500
+Instances & synthetic covariance (volatilities growing with $N$, near-zero correlations); on the S\&P~500
 walk-forward the cardinality constraint did not bind & factor family with a controlled dispersion and a binding $K$ by
 construction, S\&P~500 bootstrap, OR-Library; screening of trivial instances \\
 Reference & best solution found & certified optimum where SCIP closes the gap, the best known value otherwise, with its
 type reported \\
 Exact baseline & SCIP and ECOS\_BB through CVXPY, at default settings & native SCIP with the perspective
-reformulation and outer approximation, tuned and validated against published times \\
+reformulation, and outer approximation, tuned and validated against published times \\
 QUBO heuristics & simulated annealing, described as quantum-inspired & simulated annealing, tabu search and swap-SA,
-tuned with one protocol and described as QUBO-based heuristics \\
+tuned by one protocol and described as QUBO-based heuristics \\
 Local search & none & greedy construction and swaps on the true objective \\
-Time & median wall time of a run & anytime: primal integral after a common start, time to target, delay to the first
-solution \\
+Time & median wall time of a run & anytime: primal integral after a common start, time to the target, delay to the
+first solution \\
 Statistics & medians over three seeds, no tests & pre-registered hypotheses, bootstrap intervals, equivalence bands,
 Holm's adjustment \\
-Out of sample & returns as if rebalanced daily to the target weights, costs once per fold, turnover between target weights,
-Sortino ratio from a step equity curve; the heuristic ranked candidates with a turnover cost that the exact solver did
-not see & buy-and-hold with drift inside the test window; all paths solve the same problem; exactly enumerated
-alternative supports and equivalence tests \\
+Out of sample & returns as if rebalanced daily to the target weights, costs once per fold, turnover between target
+weights, Sortino ratio from a step equity curve; the heuristic ranked candidates with a turnover cost that the exact
+solver did not see & buy-and-hold with drift inside the test window; all paths solve the same problem; exactly
+enumerated alternative supports and equivalence tests \\
 US universe & the first 100 constituents of the current S\&P~500 list in alphabetical order of company names &
 constituents at the formation date, ranked by median dollar volume \\
 \end{longtable}}
+
+\section{Tuning spaces and selected configurations}\label{app:tuning}
+\setcounter{table}{0}
+
+Table~\ref{tab:tuning} lists the configurations selected by the pilot tuning for each method and size
+(Section~\ref{sec:tuning}). The pre-registered spaces were: for the exact class, SCIP with the big-M model or the
+perspective reformulation of the $\lambda_{\min}$ diagonal or of a semidefinite diagonal ($N \le 150$), or outer
+approximation over HiGHS, with SCIP's symmetry detection at its default or off;
+for swap-SA, 10--500 reads per batch, chains of 10--1000 sweeps of $N$ swaps and % num-ok: tuning space of the plan
+$m_b \in \{20, 50, 200\}$; for local search, 1--200 restarts with first or best % num-ok: tuning space of the plan
+improvement; for simulated annealing, 10--1000 reads per batch, 100--10\,000 sweeps, % num-ok: tuning space of the plan
+the default range of the inverse temperature or one scaled to the objective, penalty multipliers
+$\{1, 3, 10, 30, 100\}$ and $m_b$ as for swap-SA; for tabu search, 1--100 restarts % num-ok: tuning space of the plan
+per batch (10 reads each), a tenure of 5 to $N/2$, and the penalty and $m_b$ as for % num-ok: tuning space of the plan
+simulated annealing. For H1c, tabu search and simulated annealing were tuned separately, by the final gap.
+
+\begin{table}[h!]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Configurations selected by the pilot tuning (configs/E2/pilot/tuned.json): reads and restarts per batch,
+sweeps, the inverse-temperature range ($\beta$), the penalty multiplier and $m_b$, the subsets refined per
+batch.}\label{tab:tuning}
+\input{generated/tables/tab_tuning.tex}
+\end{table}
+
+How much the selected configuration matters is shown by the spread of the tuning criterion (the median over the
+calibration instances of the median over the seeds of $\mathrm{PI}^{+}$ at 10~s) over the configurations of each class
+(Table~\ref{tab:tuning-spread}; exploratory, \ref{app:deviations}, 22 November). For swap-SA the configuration of median
+rank was \res{e2.tunesens.swap.median.min}--\res{e2.tunesens.swap.median.max} times worse than the selected one, and
+the worst up to \res{e2.tunesens.swap.worst.max} times; for local search the median configuration was
+\res{e2.tunesens.ls.median.min}--\res{e2.tunesens.ls.median.max} times worse, and for the exact class
+\res{e2.tunesens.exact.median.min}--\res{e2.tunesens.exact.median.max} times. All \res{e2.tunesens.sa.nconfigs}
+configurations of single-flip annealing tied at every $N$: none of them left the common start. Against the best exact
+configuration, the selected swap-SA was slower at $N = 100$ % num-ok: size of the design
+(\res{e2.tunesens.swap.winner.vsexact.n100} times) and faster at $N = 200$ and 400 % num-ok: sizes of the design
+(\res{e2.tunesens.swap.winner.vsexact.n200} and \res{e2.tunesens.swap.winner.vsexact.n400}), whereas its configuration
+of median rank was not faster at any size; every configuration of local search was faster than the best exact
+one. These are tuning figures at 10~s on 8 calibration instances % num-ok: budget and calibration set of the plan
+per size, not a test.
+
+\begin{table}[h!]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Spread of the tuning criterion (exploratory; calibration instances, 10~s): the criterion of the configuration
+of median rank and of the worst one over that of the winner of each class, and the swap-SA and local-search
+configurations against the best exact configuration (below 1: better than it).}\label{tab:tuning-spread}
+\input{generated/tables/tab_tuning_spread.tex}
+\end{table}
+
+\section{Additional results of RQ1 and RQ2}\label{app:rq2}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+
+\subsection{Precision, multiplicity and the band}
+
+Table~\ref{tab:precision} shows the precision of the RQ2 estimates (descriptive, \ref{app:deviations}, 22 November).
+The log ratios vary widely within a cell, so a cell of 40 instances resolves only large ratios; the pooled estimates
+are more precise, and both keep their outcomes under a Bonferroni correction over H2 and H2b and under bands wider
+than the plan's, up to the factor shown.
+
+\begin{table}[h!]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Precision of the RQ2 estimates (descriptive). Cells: the number of clusters, the standard deviation of the
+cluster means of $\log R$ and $\log R_b$, the half-width of the cell interval as a factor, the smallest ratio that a
+cell of 40 resolves (two-sided test at 5\%, power 80\%), and the size % num-ok: conventional test level and power
+given by the plan's sample-size rule without its cap (SD from the calibration instances).
+Pooled rows: the 95\% interval of the plan, the 97.5\% interval of a Bonferroni % num-ok: levels of the intervals
+correction over the two estimates, and the largest factor of the band for which the outcome holds.
+$^{\dagger}$Descriptive cell.}\label{tab:precision}
+\input{generated/tables/tab_precision.tex}
+\end{table}
+
+\subsection{The gap at the end of the budget}
+
+Table~\ref{tab:final-gap} gives the gap of the incumbent at the end of the 60~s budget in units of the target, as the
+median over the seeds of each representative on each instance (descriptive, \ref{app:deviations}, 22 November). With
+an even number of seeds, this median can miss the target on an instance where the median time to the target does not,
+so the counts can differ by one from Table~\ref{tab:rq2-inst}.
+
+\begin{table}[h!]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{The gap of the incumbent at the end of the budget (descriptive): the instances on which the median over the
+seeds is within the target $\tau$, and the median and largest final gap over the instances, in units of $\tau$.
+$^{\dagger}$Descriptive cell.}\label{tab:final-gap}
+\input{generated/tables/tab_final_gap.tex}
+\end{table}
+
+\subsection{The residual of the sampler in RQ1}
+
+The split of the mean residual of the sampler at $m = 200$ into its precision against an oracle pool of the same size
+and the cost of a pool shorter than 200 subsets (exploratory, \ref{app:deviations}) shows where the residual of each
+sampler comes from: the short pool
+makes up \res{e1.short.tabu.m200.share.pct}\% of the residual of tabu search (\res{e1.samp.tabu.m200.tau}$\tau$) and
+\res{e1.short.swap.m200.share.pct}\% of that of swap-SA (\res{e1.samp.swap.m200.tau}$\tau$), whereas the residual of
+penalty annealing (\res{e1.samp.sa.m200.tau}$\tau$) is its precision (short pool: \res{e1.short.sa.m200.share.pct}\%).
+
+\subsection{The share of trivial instances at other targets}
+
+Reclassified by the gaps that the screening recorded (exploratory, \ref{app:deviations}, 14 November), the factor
+instances are trivial in \res{e2.a3tau.factor.t1e4.min.pct}--\res{e2.a3tau.factor.t1e4.max.pct}\% of cases at
+$\tau = 10^{-4}$ and in \res{e2.a3tau.factor.t1e2.min.pct}--\res{e2.a3tau.factor.t1e2.max.pct}\% at
+$\tau = 10^{-2}$, the S\&P instances in \res{e2.a3tau.c4.t1e4.pct}\% and \res{e2.a3tau.c4.t1e2.pct}\%, and the binding
+OR-Library points in \res{e2.a3tau.c5.t1e4.pct}\% and at least \res{e2.a3tau.c5.t1e2.pct}\% (at most
+\res{e2.a3tau.c5.t1e2.max.pct}\%, with \res{e2.a3tau.c5.t1e2.nundecided} points undetermined).
+
+\subsection{The penalty samplers}
+
+With the tuned penalty samplers of the same runs in place of the representative (post hoc, Table~\ref{tab:samplers}),
+the QUBO pipeline is slower than the open-source exact class --- single-flip annealing $R = \res{e2.sa.h2}$
+(\res{e2.sa.h2.ci.low}--\res{e2.sa.h2.ci.high}), tabu search $R = \res{e2.tabu.h2}$
+(\res{e2.tabu.h2.ci.low}--\res{e2.tabu.h2.ci.high}) --- and far slower than local search ($R_b = \res{e2.sa.h2b}$ and
+\res{e2.tabu.h2b}). In this benchmark the advantage of H2 belongs to the sampler that preserves the cardinality, not to
+the penalty samplers of our tuning space. In C5 their two estimates coincide: single-flip annealing never improved the
+common start on these points (\res{e2.c5.sa.improved.runs} of its runs did), and tabu search improved it on
+\res{e2.c5.tabu.improved.points} points, in at most \res{e2.c5.tabu.improved.maxseeds} of the 10 runs per point, so
+the median over the seeds stays at the start. On quantum annealers, the penalty QUBO of the binary problem gave no
+feasible sample at all~\cite{lozano2026penalty}.
+
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{RQ2 with other QUBO samplers (post hoc): the same estimator with the tuned single-flip annealing (SA) and tabu
+search of the same runs, both on the penalty QUBO, in place of the representative swap-SA; cell estimates and the
+pooled estimates over C1--C3 and C5 with \res{e2.level.pct}\% intervals.
+$^{\dagger}$Descriptive cell.}\label{tab:samplers}
+\input{generated/tables/tab_samplers.tex}
+\end{table}
+
+\subsection{The cold runs and the first own portfolio}
+
+Without the common start (cold runs, a sensitivity of the plan), the order of H2b reverses: $R_b = \res{e2.h2b.own}$
+(\res{e2.h2b.own.ci.low}--\res{e2.h2b.own.ci.high}). The reason is the time to a method's first own portfolio
+(Table~\ref{tab:exact}): the QUBO pipeline holds one after its first batch (medians from
+\res{e2.delay.c1.qubo.median}~s in C1 to \res{e2.delay.c3.qubo.median}~s in C3), local search only when its greedy
+construction ends (\res{e2.delay.c1.ls.median}~s to \res{e2.delay.c3.ls.median}~s), and the exact representative
+after \res{e2.delay.c1.exact.median}~s to \res{e2.delay.c3.exact.median}~s. The common start itself is ready earlier
+still (medians from \res{e2.t0.c1.median}~s in C1 to \res{e2.t0.c3.median}~s in C3), and in the cold runs no method
+held its first portfolio before that time on any instance (post hoc). The first portfolio of the QUBO pipeline was at
+least as good as the common start on \res{e2.first.c1.qubo.notworse.pct}\%, \res{e2.first.c2.qubo.notworse.pct}\% and
+\res{e2.first.c3.qubo.notworse.pct}\% of the instances of C1--C3, that of local search on
+\res{e2.first.c1.ls.notworse.pct}\%, \res{e2.first.c2.ls.notworse.pct}\% and \res{e2.first.c3.ls.notworse.pct}\%. The
+common start, when given, covers this interval for every method. The exact representative certifies the optimum
+within the budget in \res{e2.exact.c1.cert.pct}\% of its runs in C1, \res{e2.exact.c2.cert.pct}\% in C2,
+\res{e2.exact.c3.cert.pct}\% in C3 and \res{e2.exact.c5.cert.pct}\% in C5.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The exact class by cell (secondary): the exact representative, the median time of its last improvement
+$t_{\mathrm{primal}}$ and the share of its runs certified within the 60~s budget; and the median delay to the first
+own solution of each representative in the cold runs (no common start). $^{\dagger}$Descriptive cell.}\label{tab:exact}
+\input{generated/tables/tab_exact.tex}
+\end{table}
+
+\subsection{The exact baseline}
+
+Figure~\ref{fig:m11} shows the validation of the exact stack instance by instance (Section~\ref{sec:res-m11}).
+The best published times on BCW-T3 are a few hundredths of a second (median \res{e2.m11.t3.pub.time.median}~s,
+printed to two decimals), against a median of \res{e2.m11.t3.scip.time.median}~s for SCIP, of which model building
+in Python took a median of \res{e2.m11.t3.scip.build.median}~s and solving \res{e2.m11.t3.scip.solve.median}~s. On
+BCW-T4, SCIP solved all \res{e2.m11.t4.scip.ncells} instances within the limit, against \res{e2.m11.t4.scip.npub} for
+the best published method, and was faster on \res{e2.m11.t4.scip.nfaster} of them (\res{e2.m11.t4.scip.faster.cells}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/fig_m11_ratios.pdf}
+\caption{Ratio of our time to the best published time per instance (dots, three cardinalities per port) and their
+median (bar). Hollow: every published method hit the limit, so the ratio is an upper bound.}\label{fig:m11}
+\end{figure}
+
+Two post hoc runs re-solved the same non-trivial instances with other open-source exact baselines (\ref{app:deviations},
+19 October; Table~\ref{tab:rq2}): SCIP in the configuration of the representative with its aggressive primal
+heuristics, and outer approximation as the representative in every cell. The pooled ratio stays below the band in
+both, $R = \res{e2.exactsens.scipaggr.h2}$
+(\res{e2.exactsens.scipaggr.h2.ci.low}--\res{e2.exactsens.scipaggr.h2.ci.high}) and $R = \res{e2.exactsens.oa.h2}$
+(\res{e2.exactsens.oa.h2.ci.low}--\res{e2.exactsens.oa.h2.ci.high}), so the outcome of H2 does not depend on these
+choices of the open-source baseline. The aggressive heuristics did not make SCIP improve its incumbent faster on the
+factor and S\&P cells: the median ratio of its primal integral to that of the default setting was
+\res{e2.exactsens.scipaggr.pirel.c1} in C1, \res{e2.exactsens.scipaggr.pirel.c2} in C2 and
+\res{e2.exactsens.scipaggr.pirel.c4} in C4, against \res{e2.exactsens.scipaggr.pirel.c5} on the OR-Library points; in
+C3, where outer approximation is the representative, SCIP with these heuristics improved its incumbent
+\res{e2.exactsens.scipaggr.pirel.c3} times more slowly. In C2 outer approximation was faster than the representative
+SCIP (median ratio \res{e2.exactsens.oa.pirel.c2}): the selection on the calibration instances did not pick the
+strongest open-source method in every cell. Against the best of the three configurations on each instance, chosen ex
+post (post hoc, \ref{app:deviations}, 14 November), the pooled ratio is $R = \res{e2.exactsens.best.h2}$
+(\res{e2.exactsens.best.h2.ci.low}--\res{e2.exactsens.best.h2.ci.high}), still below the band; outer approximation was
+the best on \res{e2.exactsens.best.c12.oa} of the \res{e2.exactsens.best.c12.n} instances of C1 and C2.
+
+\subsection{Stability of the timings}
+
+The first 10 non-trivial instances of each of C1--C3 were run again in another session % num-ok: size of the repetition
+with the representatives, seeds, budget and server of the bench (descriptive, \ref{app:deviations}, 22 November). Per
+instance and representative, the ratio of the repetition's primal integral to the original run's had a median of
+\res{e2.stab.exact.median} for the exact representative (quartiles \res{e2.stab.exact.q1}--\res{e2.stab.exact.q3},
+range \res{e2.stab.exact.min}--\res{e2.stab.exact.max}), \res{e2.stab.qubo.median} for the QUBO pipeline
+(\res{e2.stab.qubo.q1}--\res{e2.stab.qubo.q3}, range \res{e2.stab.qubo.min}--\res{e2.stab.qubo.max}) and
+\res{e2.stab.ls.median} for local search (\res{e2.stab.ls.q1}--\res{e2.stab.ls.q3}, range
+\res{e2.stab.ls.min}--\res{e2.stab.ls.max}); \res{e2.stab.exact.noutside} ratios of the exact representative and none
+of the heuristics fell outside $[1/1.2, 1.2]$. The mean $\log R$ of a cell % num-ok: band of the repetition in the plan
+moved by at most \res{e2.stab.logr.diff.max} and the mean $\log R_b$ by at most \res{e2.stab.logrb.diff.max}.
+In the repetition, the 1-minute load average peaked at \res{e2.stab.load.peak},
+with our 16 jobs, and the CPU time of every run was at least % num-ok: concurrency limit of the plan
+\res{e2.stab.cpuwall.min.pct}\% of its wall time.
+
+\section{Additional results of RQ3}\label{app:rq3}
+\setcounter{table}{0}
+
+This appendix gives the context of H3a required by the plan (Table~\ref{tab:rq3-extra}), the sensitivities of the
+plan and the two descriptive operators (Section~\ref{sec:res-rq3}).
+
+The sensitivities of the plan leave the outcomes of H3a (Section~\ref{sec:res-rq3}) in place: they do not change
+with block lengths of 21 and 63 days
+instead of the calibrated ones (\res{e3.ff.mv.block}, \res{e3.ff.gmv.block} and \res{e3.us.mv.block} days) or with
+execution one day later, nor, on the US universe, with terminal returns of
+$-30\%$ and $-100\%$ for delisted stocks % num-ok: sensitivity levels of the plan
+or on the \res{e3.us.mv.sens.coverage.nfolds} folds on which at least 90\% % num-ok: coverage threshold of the plan
+of the index members have usable prices, although the estimates move: \res{e3.usirr.mv.h3a} without the days with
+irregular adjustments and \res{e3.us.mv.sens.coverage} on the covered folds, against \res{e3.us.mv.h3a}; the covered
+folds are those from \res{e3.us.coverage.ge90.from.year} on (Section~\ref{sec:stats}), so this sensitivity is also a
+split by period. With the wider margin $\Delta_{\mathrm{SR}} = 0.05$, % num-ok: sensitivity margin of the plan
+the mean--variance arm becomes equivalent on FF49 ($p_{\mathrm{TOST}} = \res{e3.ff.mv.sens.dsr005.p.tost}$) but not
+on the US universe ($p_{\mathrm{TOST}} = \res{e3.us.mv.sens.dsr005.p.tost}$).
+After costs of 10~bp per unit of traded notional, the difference of Sharpe ratios % num-ok: cost level of the plan
+of the rank-2 path is \res{e3.ff.mv.net10} (\res{e3.ff.mv.net10.ci.low}--\res{e3.ff.mv.net10.ci.high}) for the
+mean--variance arm on FF49 (Table~\ref{tab:rq3-extra}).
+
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\caption{RQ3, the context of H3a: the in-sample gap of the rank-2 path (bp of certainty equivalent per year, median and
+interquartile range over the folds) and the difference of Sharpe ratios of the rank-2 path against the optimum
+after costs of
+10~bp (main) and 30~bp per unit of traded notional, with 95\% % num-ok: cost levels and confidence level of the plan
+intervals.}\label{tab:rq3-extra}
+\input{generated/tables/tab_rq3_extra.tex}
+\end{table}
+
+The two descriptive operators of the plan (exploratory) point the same way as the enumerated supports of
+Section~\ref{sec:res-rq3}; their levels are reached on different
+subsets of folds, and their intervals are 95\% percentile intervals % num-ok: confidence level of the plan
+of the joint bootstrap, not tests. Swaps of single assets of the optimal support rarely produce a small in-sample
+gap: a gap of 10~bp was reached on \res{e3.op.mv.swap.g10.reach.pct}\% (MV) % num-ok: level of the operator of the plan
+and \res{e3.op.gmv.swap.g10.reach.pct}\% (GMV) of the folds
+and one of 100~bp on \res{e3.op.mv.swap.g100.reach.pct}\% % num-ok: level of the operator of the plan
+and \res{e3.op.gmv.swap.g100.reach.pct}\%, which is why the primary operator enumerates the best supports instead.
+Where the levels were reached, the minimum-variance portfolios with swapped supports had a higher out-of-sample
+variance, by \res{e3.op.gmv.swap.g25.var.pct}\% at a gap of
+25~bp and by \res{e3.op.gmv.swap.g100.var.pct}\% at 100~bp % num-ok: levels of the operator of the plan
+(95\% intervals % num-ok: confidence level of the plan
+\res{e3.op.gmv.swap.g25.var.pct.ci.low}--\res{e3.op.gmv.swap.g25.var.pct.ci.high}\% and
+\res{e3.op.gmv.swap.g100.var.pct.ci.low}--\res{e3.op.gmv.swap.g100.var.pct.ci.high}\%;
+25~bp is the size of the equivalence margin of this arm), and perturbing the weights on % num-ok: SESOI of the plan
+the optimal support, on average towards equal weights, raised it by \res{e3.op.gmv.perturb.g25.var.pct}\%
+at 25~bp % num-ok: level of the operator of the plan
+(\res{e3.op.gmv.perturb.g25.var.pct.ci.low}--\res{e3.op.gmv.perturb.g25.var.pct.ci.high}\%). For the mean--variance
+arm no difference of Sharpe ratios was detected: \res{e3.op.mv.swap.g100}
+(\res{e3.op.mv.swap.g100.ci.low}--\res{e3.op.mv.swap.g100.ci.high})
+for swaps at 100~bp and % num-ok: level of the operator of the plan
+\res{e3.op.mv.perturb.g50} (\res{e3.op.mv.perturb.g50.ci.low}--\res{e3.op.mv.perturb.g50.ci.high}) for perturbed
+weights at 50~bp. % num-ok: level of the operator of the plan

@@ -394,6 +394,33 @@ def estimate(decisions: Sequence[Mapping]) -> dict:
     return out
 
 
+def tau_curve(instances: Sequence[Mapping], taus: Sequence[float], *, level: float = 0.95) -> list[dict]:
+    """The share of trivial instances at other targets τ′ (ANALYSIS_PLAN §12, 2026-11-14; exploratory).
+
+    ``instances`` are the decisions of one cell as its report keeps them. The sample is that of the estimate of A3 —
+    the binding instances of the protocol (``in_protocol``), not scanned again — and each is classified again at τ′ by
+    the gaps the screening recorded: trivial if ``gap_hi ≤ τ′``, non-trivial if ``gap_lo > τ′``, otherwise (or both)
+    undecided. The screening stopped at the level of τ = 10⁻³, so its certificate does not decide a smaller target nor
+    a solution it found a larger one: the share of trivial instances is a lower bound, ``share_trivial_max`` (all but
+    the non-trivial ones) an upper bound. At τ′ = τ this is the count of the screening."""
+    sample = [d for d in instances if d.get("in_protocol") and d["class"] != "nonbinding"]
+    n = len(sample)
+    out = []
+    for tau in taus:
+        k = nt = 0
+        for d in sample:
+            lo = d.get("gap_lo") or 0.0
+            hi = math.inf if d.get("gap_hi") is None else d["gap_hi"]
+            trivial, nontrivial = hi <= tau, lo > tau
+            k += trivial and not nontrivial
+            nt += nontrivial and not trivial
+        low, high = wilson_interval(k, n, level)
+        out.append({"tau": tau, "n": n, "n_trivial": k, "n_nontrivial": nt, "n_undecided": n - k - nt,
+                    "share_trivial": k / n if n else None, "ci95": [low, high],
+                    "share_trivial_max": (n - nt) / n if n else None})
+    return out
+
+
 def format_estimate(label: str, est: Mapping) -> str:
     """One line of the table of A3 for a cell or group: the share of trivial instances with its interval, the
     counts, the distribution of ``ĝ_start`` in bp CE and the time of the certificate on the trivial ones."""

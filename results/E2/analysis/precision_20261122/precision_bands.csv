@@ -1,0 +1,13 @@
+estimate,level,band,outcome
+H2,0.95,1.25,qubo_better
+H2,0.95,1.5,qubo_better
+H2,0.95,2,qubo_better
+H2,0.975,1.25,qubo_better
+H2,0.975,1.5,qubo_better
+H2,0.975,2,qubo_better
+H2b,0.95,1.25,qubo_worse
+H2b,0.95,1.5,qubo_worse
+H2b,0.95,2,direction_only
+H2b,0.975,1.25,qubo_worse
+H2b,0.975,1.5,qubo_worse
+H2b,0.975,2,direction_only

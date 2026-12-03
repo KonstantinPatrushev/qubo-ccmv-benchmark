@@ -15,3 +15,5 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.out
 paper/*.pdf
+paper/*.spl
+rerun/

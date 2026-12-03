@@ -33,7 +33,7 @@ def test_the_figures_are_pdf_and_the_same_bytes_on_a_rerun(modules, tmp_path):
     first = figures.main(tmp_path / "a")
     second = figures.main(tmp_path / "b")
     assert [p.name for p in first] == ["fig_a3_trivial.pdf", "fig_ttt_curves.pdf", "fig_m11_ratios.pdf",
-                                       "fig_rq3_dose.pdf"]
+                                       "fig_rq3_dose.pdf", "fig_rq2_anytime.pdf"]
     for a, b in zip(first, second, strict=True):
         assert a.read_bytes().startswith(b"%PDF") and a.read_bytes() == b.read_bytes(), a.name
 

@@ -762,3 +762,37 @@ def test_progress_of_a_scan_comes_from_the_state_report():
     assert el.progress(report, "C1") == (3, 1)
     assert el.progress({"kind": "e2-eligibility", "stub": True, "cells": {}}, "C1") == (0, 0)
     assert el.progress(report, "C9") == (0, 0)  # a cell that was never scanned starts from nothing
+
+
+# --------------------------------------------------------------------------------------------
+# The share of trivial instances at other targets (ANALYSIS_PLAN §12, 2026-11-14; review r1, M5; exploratory)
+# --------------------------------------------------------------------------------------------
+
+
+def test_the_tau_curve_reclassifies_the_a3_sample_by_the_recorded_gaps():
+    instances = [
+        {"in_protocol": True, "class": "trivial", "gap_lo": 0.0, "gap_hi": 5e-5},       # trivial at every target
+        {"in_protocol": True, "class": "trivial", "gap_lo": 0.0, "gap_hi": 8e-4},       # its certificate: 1e-3, not 1e-4
+        {"in_protocol": True, "class": "nontrivial", "gap_lo": 2e-3, "gap_hi": None},   # no bound: open at 1e-2
+        {"in_protocol": True, "class": "nontrivial", "gap_lo": 3e-2, "gap_hi": 3e-2},   # exact: non-trivial at every one
+        {"in_protocol": True, "class": "undecided", "gap_lo": 0.0, "gap_hi": None},     # undecided at every target
+        {"in_protocol": False, "class": "trivial", "gap_lo": 0.0, "gap_hi": 0.0},       # beyond the protocol: not counted
+        {"in_protocol": True, "class": "nonbinding", "gap_lo": None, "gap_hi": None},   # not binding: counted apart
+    ]
+    curve = {point["tau"]: point for point in el.tau_curve(instances, [1e-4, 1e-3, 1e-2])}
+    assert [(curve[t]["n_trivial"], curve[t]["n_nontrivial"], curve[t]["n_undecided"]) for t in (1e-4, 1e-3, 1e-2)] == [
+        (1, 2, 2), (2, 2, 1), (2, 1, 2)]
+    assert all(point["n"] == 5 for point in curve.values())
+    assert curve[1e-3]["share_trivial"] == pytest.approx(0.4) and curve[1e-2]["share_trivial_max"] == pytest.approx(0.8)
+    low, high = curve[1e-3]["ci95"]
+    assert low < 0.4 < high
+
+
+@pytest.mark.parametrize("report", ["configs/E2/pilot/eligibility_test.json", "configs/E2/pilot/eligibility_dense.json"])
+def test_the_tau_curve_at_the_target_of_the_plan_is_the_a3_estimate_of_the_screening(report):
+    data = json.loads((Path(__file__).resolve().parents[1] / report).read_text(encoding="utf-8"))
+    for cell, state in data["cells"].items():
+        (point,) = el.tau_curve(state["instances"], [data["tau"]])
+        est = state["estimate"]
+        assert (point["n"], point["n_trivial"], point["n_nontrivial"], point["n_undecided"]) == (
+            est["n_scanned"], est["n_trivial"], est["n_nontrivial"], est["n_undecided"]), cell

@@ -34,6 +34,7 @@ for the pilot reports (smoke rehearsals only) are in `smoke/`; the real reports 
 | `cold` | the three representatives without a common start, one seed, on the selected instances of C1–C5 | 3 per instance | 60 s | **test** | yes |
 | `ttt` | 100 runs of each representative on 3 instances of median difficulty (N = 200, non-trivial) | 900 | 60 s | calibration | yes |
 | `ref_bench` | certified optima / best incumbents of the selected test instances without a certificate (only with `certificate: tau`) | `needs_reference` | 2 h limit | **test** | no |
+| `stability` | repetition of a part of `bench_factor` (§12, 2026-11-22): the first 10 selected instances of C1–C3, the three representatives, the seeds of the bench, another session; descriptive | 30 × (3 + 10 + 10) = 690 | 60 s | **test** | yes |
 | `m11` | validation of the exact stack against Tables 3 and 4 of Bertsimas & Cory-Wright (own module `e2_m11`, own config format; below) | 105 (T3: 15 × (3 SCIP + 1 OA), T4: 15 × 3 SCIP) | 300 s (T3), 3600 s (T4) | calibration (fixed instances, no test) | yes |
 
 The pilot (steps below) starts only after the public stamp of the plan (plan header, item 4; placed on 2026-10-11 as an
@@ -238,9 +239,16 @@ python -m cif.experiments.ingest --config configs/E2/m11.yaml --shards $d/*_shar
 python -m cif.experiments.e2_analysis m11 --rows <m11 run> --published configs/E2/m11_bcw_published.yaml \
     --out results/E2/analysis/m11          # m11.json, cells.csv, summary.csv, rows.csv
 
-# 9. the analysis: H1c (A5)
+# 9. the analysis: H1c (A5). --out is a file (the other analyses take a directory); the report lists the --reference
+#    runs among its inputs since 2026-11-14. The commands with the run identifiers of the paper's analyses are in the
+#    README of the public archive (written by scripts/make_public_snapshot.py)
 python -m cif.experiments.e2_analysis h1c --rows <h1c run> --eligibility configs/E2/pilot/eligibility_test.json \
     --reference <screening runs of C1–C3> --out <where the analysis writes>/h1c.json
+#    Exploratory (ANALYSIS_PLAN §12, 2026-11-14): the share of trivial instances at other targets, from the screening
+#    reports alone (the sample of A3 classified again by the gaps the screening recorded; at the τ of the plan the counts
+#    must be those of the screening, or the command stops)
+python -m cif.experiments.e2_analysis a3-tau --eligibility configs/E2/pilot/eligibility_test.json \
+    configs/E2/pilot/eligibility_dense.json --tau 1e-4 1e-3 1e-2 --out results/E2/analysis/a3_tau
 #    H2 and H2b, the confirmatory estimate of RQ2 (mean log R over the pooled cells, 95 % stratified bootstrap, the five
 #    outcomes, the cells with Bonferroni 99 % intervals, the estimate of A3, the sensitivities of A4). The code must be
 #    committed BEFORE the first bench row is read (audit G1, RQ2-1). --reference: every round of elig_test (their rows

@@ -1,0 +1,182 @@
+{
+ "run_id": "20261125-180205-E2-stability-eeeaa6",
+ "stream": "E2",
+ "name": "stability",
+ "config_hash": "eeeaa6af96bc",
+ "git_sha": "163c7570876485125c5520b62a855e9cbaab1be1",
+ "git_branch": "stream/E0-engine",
+ "git_available": true,
+ "git_dirty": false,
+ "git_status": [
+  "?? runs/20261125-180205-E2-stability-eeeaa6/config.json"
+ ],
+ "untracked_code": [],
+ "untracked_code_sha256": {},
+ "code_state_files": [],
+ "code_parts": "",
+ "host": "MacBook-Air-Konstantin-2.local",
+ "cpu": "arm",
+ "threads": {
+  "env": {
+   "OMP_NUM_THREADS": null,
+   "MKL_NUM_THREADS": null,
+   "OPENBLAS_NUM_THREADS": null,
+   "NUMEXPR_NUM_THREADS": null
+  },
+  "cpu_count": 10,
+  "pools": [
+   {
+    "user_api": "blas",
+    "internal_api": "openblas",
+    "num_threads": 10,
+    "version": "0.3.34"
+   },
+   {
+    "user_api": "openmp",
+    "internal_api": "openmp",
+    "num_threads": 10,
+    "version": null
+   }
+  ]
+ },
+ "cpu_governor": null,
+ "machine": {
+  "cpu": "arm",
+  "n_cpus": 10,
+  "affinity": null,
+  "governors": {},
+  "loadavg": [
+   2.1943359375,
+   2.52294921875,
+   2.5263671875
+  ]
+ },
+ "python": "3.11.17",
+ "packages": {
+  "numpy": "2.1.3",
+  "pandas": "2.2.3",
+  "scipy": "1.14.1",
+  "cvxpy": "1.6.7",
+  "clarabel": "0.11.1",
+  "pyscipopt": "6.1.0",
+  "highspy": "1.13.1",
+  "dwave-samplers": "1.7.0",
+  "dimod": "0.12.21",
+  "qiskit": "2.3.1",
+  "qiskit-aer": "0.17.2",
+  "scikit-learn": "1.5.2",
+  "statsmodels": "0.14.6",
+  "yfinance": "1.7.0",
+  "apimoex": "1.4.0"
+ },
+ "seeds": [],
+ "inputs": {
+  "tuned": {
+   "path": "configs/E2/pilot/tuned.json",
+   "sha256": "af6fbb7f3c5e353ea0efba5e37f37296f2cf0b2b4ffea1c51726b2efc358e58a",
+   "bytes": 244415
+  },
+  "eligibility_test": {
+   "path": "configs/E2/pilot/eligibility_test.json",
+   "sha256": "deede4fd57e3586c5594a8cc67c6875268b1279f0d46d4d22168a39319618c56",
+   "bytes": 424195
+  }
+ },
+ "notes": "ingested from 64 shard(s)",
+ "started_at": "2026-11-25T15:02:05+00:00",
+ "status": "completed",
+ "mode": "ingested",
+ "bundle_sha": "2039faee7dea9a797d74b4216123b051086bcd69",
+ "hosts": [
+  "gpu-07"
+ ],
+ "sessions_unfinished": 0,
+ "cpu_models": [
+  "Intel(R) Xeon(R) Silver 4216 CPU @ 2.10GHz"
+ ],
+ "cpu_governors": [
+  "schedutil"
+ ],
+ "loadavg_start_max": 21.07177734375,
+ "loadavg_end_max": 21.42626953125,
+ "n_sessions": 64,
+ "n_cells": 690,
+ "n_rows_in_shards": 690,
+ "n_duplicates": 0,
+ "n_missing": 0,
+ "n_errors": 0,
+ "shard_inputs_match": true,
+ "shard_files": [
+  "stability_shard0000.jsonl",
+  "stability_shard0001.jsonl",
+  "stability_shard0002.jsonl",
+  "stability_shard0003.jsonl",
+  "stability_shard0004.jsonl",
+  "stability_shard0005.jsonl",
+  "stability_shard0006.jsonl",
+  "stability_shard0007.jsonl",
+  "stability_shard0008.jsonl",
+  "stability_shard0009.jsonl",
+  "stability_shard0010.jsonl",
+  "stability_shard0011.jsonl",
+  "stability_shard0012.jsonl",
+  "stability_shard0013.jsonl",
+  "stability_shard0014.jsonl",
+  "stability_shard0015.jsonl",
+  "stability_shard0016.jsonl",
+  "stability_shard0017.jsonl",
+  "stability_shard0018.jsonl",
+  "stability_shard0019.jsonl",
+  "stability_shard0020.jsonl",
+  "stability_shard0021.jsonl",
+  "stability_shard0022.jsonl",
+  "stability_shard0023.jsonl",
+  "stability_shard0024.jsonl",
+  "stability_shard0025.jsonl",
+  "stability_shard0026.jsonl",
+  "stability_shard0027.jsonl",
+  "stability_shard0028.jsonl",
+  "stability_shard0029.jsonl",
+  "stability_shard0030.jsonl",
+  "stability_shard0031.jsonl",
+  "stability_shard0032.jsonl",
+  "stability_shard0033.jsonl",
+  "stability_shard0034.jsonl",
+  "stability_shard0035.jsonl",
+  "stability_shard0036.jsonl",
+  "stability_shard0037.jsonl",
+  "stability_shard0038.jsonl",
+  "stability_shard0039.jsonl",
+  "stability_shard0040.jsonl",
+  "stability_shard0041.jsonl",
+  "stability_shard0042.jsonl",
+  "stability_shard0043.jsonl",
+  "stability_shard0044.jsonl",
+  "stability_shard0045.jsonl",
+  "stability_shard0046.jsonl",
+  "stability_shard0047.jsonl",
+  "stability_shard0048.jsonl",
+  "stability_shard0049.jsonl",
+  "stability_shard0050.jsonl",
+  "stability_shard0051.jsonl",
+  "stability_shard0052.jsonl",
+  "stability_shard0053.jsonl",
+  "stability_shard0054.jsonl",
+  "stability_shard0055.jsonl",
+  "stability_shard0056.jsonl",
+  "stability_shard0057.jsonl",
+  "stability_shard0058.jsonl",
+  "stability_shard0059.jsonl",
+  "stability_shard0060.jsonl",
+  "stability_shard0061.jsonl",
+  "stability_shard0062.jsonl",
+  "stability_shard0063.jsonl"
+ ],
+ "finished_at": "2026-11-25T15:02:05+00:00",
+ "loadavg_end": [
+  2.1943359375,
+  2.52294921875,
+  2.5263671875
+ ],
+ "n_rows": 690
+}

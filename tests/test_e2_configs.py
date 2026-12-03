@@ -47,7 +47,7 @@ D1_SEEDS = {"D1_100": [2000 + 7 * i for i in range(20)], "D1_200": [2002 + 9 * i
 def test_all_stage_configs_are_present():
     assert NAMES == ["bench_boot", "bench_dense", "bench_exact_oa", "bench_exact_scip_aggr", "bench_factor",
                      "bench_orlib", "calib_boot", "cold", "elig_calibration", "elig_dense", "elig_test", "h1c",
-                     "ref_bench", "ref_calibration", "ttt", "tune_recheck", "tune_screen"]
+                     "ref_bench", "ref_calibration", "stability", "ttt", "tune_recheck", "tune_screen"]
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -436,9 +436,9 @@ def test_the_screening_configs_scan_the_orders_of_the_plan():
 #: of the test seeds, whose committed report is a stub or an unfinished scan until its last round
 PILOT_STAGES = ("calib_boot", "elig_test", "ref_calibration", "ttt", "tune_recheck", "tune_screen")
 CONFIRMATORY = ("bench_boot", "bench_dense", "bench_factor", "bench_orlib", "cold", "h1c", "ref_bench")
-#: the post hoc sensitivity of H2 to the exact baseline (§12, 2026-10-19, review r1, M4): built like the bench stages,
-#: from the same scan of the test seeds; not confirmatory
-POST_HOC = ("bench_exact_oa", "bench_exact_scip_aggr")
+#: the post hoc sensitivity of H2 to the exact baseline (§12, 2026-10-19, review r1, M4) and the repetition of a part of
+#: the bench (§12, 2026-11-22): built like the bench stages, from the same scan of the test seeds; not confirmatory
+POST_HOC = ("bench_exact_oa", "bench_exact_scip_aggr", "stability")
 
 
 def test_every_stage_after_the_screening_is_in_one_group():
@@ -483,6 +483,35 @@ def test_the_confirmatory_stages_wait_for_the_scan_of_their_cells(name):
     else:
         with pytest.raises(ValueError, match=r"stub|not finished"):
             e2.cells(cfg)
+
+
+def test_eligible_first_takes_the_first_selected_units(pilot_reports):
+    """``eligible: {first: n}`` (configs/E2/stability.yaml, §12 2026-11-22): the first n selected units, in the order of
+    the report; anything but a positive integer is an error, not an empty grid."""
+    cfg = _full("bench_factor", pilot_reports)
+    for group in cfg["params"]["instances"]:
+        group["eligible"] = {**group["eligible"], "first": 5}
+    seeds = {cell: sorted({c["seed"] for c in e2.cells(cfg) if c["cell"] == cell}) for cell in ("C1", "C2", "C3")}
+    assert seeds == {cell: TEST_SEEDS[cell][:5] for cell in ("C1", "C2", "C3")}
+    for bad in (0, -1, 2.5, "5", True):
+        broken = copy.deepcopy(cfg)
+        broken["params"]["instances"][0]["eligible"]["first"] = bad
+        with pytest.raises(ValueError, match="first"):
+            e2.cells(broken)
+
+
+def test_the_stability_config_is_the_first_ten_instances_of_the_bench(pilot_reports):
+    """The repetition of §12, 2026-11-22: 10 instances of C1–C3, the three representatives, the seeds of bench_factor."""
+    cfg = _full("stability", pilot_reports)
+    bench = _full("bench_factor", pilot_reports)
+    cells = e2.cells(cfg)
+    assert {c["cell"] for c in cells} == {"C1", "C2", "C3"}
+    assert {c: len({x["seed"] for x in cells if x["cell"] == c}) for c in ("C1", "C2", "C3")} == {"C1": 10, "C2": 10, "C3": 10}
+    assert cfg["params"]["solver_seeds"] == bench["params"]["solver_seeds"]
+    assert cfg["params"]["budget_s"] == bench["params"]["budget_s"] == 60.0
+    assert cfg["params"]["solver"] == bench["params"]["solver"] and cfg["params"]["fixed"] == bench["params"]["fixed"]
+    assert cfg["params"]["methods"]["roles"] == ["exact_rep", "qubo_rep", "ls"]
+    assert cfg["inputs"] == bench["inputs"]
 
 
 def test_the_yaml_files_have_no_tabs_and_load_with_a_safe_loader():

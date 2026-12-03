@@ -272,15 +272,22 @@ def _count(group: Mapping, cfg: Mapping) -> int:
 
 
 def _eligible_units(group: Mapping, cfg: Mapping) -> list:
-    """The units (seeds, or ``[port, λ index]`` points) the finished scan of the eligibility report selected."""
+    """The units (seeds, or ``[port, λ index]`` points) the finished scan of the eligibility report selected; with
+    ``first: n`` the first n of them, in the order of the report."""
     spec = group["eligible"]
     if not isinstance(spec, Mapping) or not spec.get("report"):
         raise ValueError(f"instances ({group['cell']}): 'eligible' needs the label of an eligibility report "
                          "(report: <input>, cell: <cell>)")
     report = _report(cfg, spec["report"], e2_eligibility.REPORT_KIND)
-    return e2_eligibility.selected_units(
+    units = e2_eligibility.selected_units(
         report, spec.get("cell", group["cell"]), field=spec.get("field", "selected"),
         require_enough=bool(spec.get("require_enough", False)))
+    first = spec.get("first")  # a part of the bench (§12, 2026-11-22): the first units in the order of the report
+    if first is None:
+        return units
+    if isinstance(first, bool) or not isinstance(first, int) or first < 1:
+        raise ValueError(f"instances ({group['cell']}): eligible.first must be a positive integer, got {first!r}")
+    return units[:first]
 
 
 def _scan_seeds(group: Mapping, cfg: Mapping) -> list[int]:

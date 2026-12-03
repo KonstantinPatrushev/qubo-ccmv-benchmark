@@ -10,7 +10,10 @@ creation date, so that a rerun on the same inputs gives the same bytes.
 * ``fig_m11_ratios.pdf`` — the ratio of our time to the best published time per instance of Tables 3 and 4 of
   Bertsimas & Cory-Wright (``m11_20261018/cells.csv``, ``m11.json``);
 * ``fig_rq3_dose.pdf`` — RQ3: the out-of-sample difference of the path of rank r against its mean in-sample dose on
-  FF49, with the equivalence margins and the fitted H3b line (E3 analysis tables).
+  FF49, with the equivalence margins and the fitted H3b line (E3 analysis tables);
+* ``fig_rq2_anytime.pdf`` — RQ2 (descriptive, §12 2026-11-22): the median gap of the incumbent over time
+  (``curves_20261122/curves.csv``) and the performance profiles of PI⁺ (``secondary_20261017/profiles.csv``) of the three
+  representatives in C1–C5.
 """
 
 from __future__ import annotations
@@ -167,7 +170,54 @@ def fig_rq3_dose(out_dir: Path) -> Path:
     return _save(fig, out_dir, "fig_rq3_dose.pdf")
 
 
-FIGURES = (fig_a3_trivial, fig_ttt_curves, fig_m11_ratios, fig_rq3_dose)
+ROLE = {"exact": ("exact representative", "#3f5f8f"), "qubo": ("QUBO pipeline (swap-SA)", "#c25a22"),
+        "ls": ("local search", "#23865f")}
+
+
+def fig_rq2_anytime(out_dir: Path) -> Path:
+    curves = pd.read_csv(ROOT / pn.E2_CURVES_GAP / "curves.csv")
+    profiles = pd.read_csv(ROOT / pn.E2_SECONDARY / "profiles.csv")
+    profiles = profiles[profiles.measure == "PI_plus"]
+    tau = json.loads((ROOT / pn.E2_CURVES_GAP / "curves.json").read_text(encoding="utf-8"))  # grid and settings
+    cells = ("C1", "C2", "C3", "C4", "C5")
+    fig, axes = plt.subplots(2, len(cells), figsize=(W, 3.7))
+    for j, cell in enumerate(cells):
+        ax = axes[0, j]
+        for role, (label, color) in ROLE.items():
+            c = curves[(curves.cell == cell) & (curves.role == role)].sort_values("t_s")
+            ax.fill_between(c.t_s, 1e3 * c.q1, 1e3 * c.q3, color=color, alpha=0.15, lw=0, step="post")
+            ax.step(c.t_s, 1e3 * c["median"], where="post", color=color, lw=1.3, label=label)
+        ax.axhline(1.0, color="0.45", ls=":", lw=0.8)
+        ax.set_xscale("log")
+        ax.set_xlim(tau["settings"]["grid_s"][0], tau["settings"]["grid_s"][-1])
+        ax.set_xticks([0.1, 1, 10, 60], ["0.1", "1", "10", "60"])
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        ax.set_ylim(bottom=0)
+        ax.set_title(cell, fontsize=8.5)
+        ax.set_xlabel("time (s)", fontsize=7.5)
+        ax = axes[1, j]
+        for role, (label, color) in ROLE.items():
+            pr = profiles[(profiles.cell == cell) & (profiles.role == role)].sort_values("ratio")
+            pr = pr[np.isfinite(pr.ratio)]  # rho(inf), the share solved at all, is 1 for every method here
+            ax.step(pr.ratio, pr.rho, where="post", color=color, lw=1.3, label=label)
+        ax.set_xscale("log")
+        ax.set_xlim(1, pr.ratio.max())
+        ax.set_ylim(-0.02, 1.02)
+        ax.set_xticks([1, 10, 100, 1000], ["1", "10", "100", "1000"])
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        ax.set_xlabel("ratio to the best", fontsize=7.5)
+        if j:
+            axes[0, j].tick_params(labelleft=True)
+            ax.set_yticklabels([])
+    axes[0, 0].set_ylabel("median gap / $\\tau$")
+    axes[1, 0].set_ylabel("share of instances")
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.04))
+    fig.tight_layout(rect=(0, 0.04, 1, 1), h_pad=1.2, w_pad=0.6)
+    return _save(fig, out_dir, "fig_rq2_anytime.pdf")
+
+
+FIGURES = (fig_a3_trivial, fig_ttt_curves, fig_m11_ratios, fig_rq3_dose, fig_rq2_anytime)
 
 
 def main(out_dir: Path | None = None) -> list[Path]:

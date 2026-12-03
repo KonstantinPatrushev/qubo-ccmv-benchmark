@@ -1,0 +1,332 @@
+{
+ "kind": "e2-a3-tau",
+ "schema": "e2-a3-tau/1",
+ "plan_version": "v2.4",
+ "analysis": "exploratory",
+ "confirmatory": false,
+ "notice": "EXPLORATORY, descriptive (ANALYSIS_PLAN §12, 2026-11-14; review r1, M5): the A3 sample classified again at other targets by the recorded gaps; the share of trivial instances is a lower bound",
+ "settings": {
+  "taus": [
+   0.0001,
+   0.001,
+   0.01
+  ],
+  "level": 0.95
+ },
+ "inputs": [
+  {
+   "source": "configs/E2/pilot/eligibility_test.json",
+   "sha256": "deede4fd57e3586c5594a8cc67c6875268b1279f0d46d4d22168a39319618c56",
+   "role": "eligibility"
+  },
+  {
+   "source": "configs/E2/pilot/eligibility_dense.json",
+   "sha256": "8783d68441a983118b6f6aeb90badf0e178b03bfb0928650fab47a060b2b1d70",
+   "role": "eligibility"
+  }
+ ],
+ "runs": [
+  "20261012-203423-E2-elig_test-e009b3",
+  "20261012-231305-E2-elig_dense-2983d4",
+  "20261013-032118-E2-elig_test-e009b3"
+ ],
+ "code": {
+  "git_sha": "b3b34f5f327f173ab42c2f399bc96a372edea332",
+  "git_dirty": false,
+  "branch": "stream/E0-engine"
+ },
+ "versions": {
+  "python": "3.11.17",
+  "numpy": "2.1.3",
+  "pandas": "2.2.3"
+ },
+ "cells": {
+  "C1": [
+   {
+    "tau": 0.0001,
+    "n": 150,
+    "n_trivial": 70,
+    "n_nontrivial": 80,
+    "n_undecided": 0,
+    "share_trivial": 0.4666666666666667,
+    "ci95": [
+     0.38866050759928206,
+     0.5463375086919231
+    ],
+    "share_trivial_max": 0.4666666666666667
+   },
+   {
+    "tau": 0.001,
+    "n": 150,
+    "n_trivial": 110,
+    "n_nontrivial": 40,
+    "n_undecided": 0,
+    "share_trivial": 0.7333333333333333,
+    "ci95": [
+     0.6573854995109168,
+     0.7976283864506474
+    ],
+    "share_trivial_max": 0.7333333333333333
+   },
+   {
+    "tau": 0.01,
+    "n": 150,
+    "n_trivial": 150,
+    "n_nontrivial": 0,
+    "n_undecided": 0,
+    "share_trivial": 1.0,
+    "ci95": [
+     0.9750297556319235,
+     1.0
+    ],
+    "share_trivial_max": 1.0
+   }
+  ],
+  "C2": [
+   {
+    "tau": 0.0001,
+    "n": 182,
+    "n_trivial": 95,
+    "n_nontrivial": 87,
+    "n_undecided": 0,
+    "share_trivial": 0.521978021978022,
+    "ci95": [
+     0.44970535685083635,
+     0.5933420882712915
+    ],
+    "share_trivial_max": 0.521978021978022
+   },
+   {
+    "tau": 0.001,
+    "n": 182,
+    "n_trivial": 142,
+    "n_nontrivial": 40,
+    "n_undecided": 0,
+    "share_trivial": 0.7802197802197802,
+    "ci95": [
+     0.7146103676445454,
+     0.8342445576625839
+    ],
+    "share_trivial_max": 0.7802197802197802
+   },
+   {
+    "tau": 0.01,
+    "n": 182,
+    "n_trivial": 181,
+    "n_nontrivial": 1,
+    "n_undecided": 0,
+    "share_trivial": 0.9945054945054945,
+    "ci95": [
+     0.9695380897362275,
+     0.9990294255116478
+    ],
+    "share_trivial_max": 0.9945054945054945
+   }
+  ],
+  "C3": [
+   {
+    "tau": 0.0001,
+    "n": 204,
+    "n_trivial": 95,
+    "n_nontrivial": 109,
+    "n_undecided": 0,
+    "share_trivial": 0.46568627450980393,
+    "ci95": [
+     0.39850234264914486,
+     0.5341386228279217
+    ],
+    "share_trivial_max": 0.46568627450980393
+   },
+   {
+    "tau": 0.001,
+    "n": 204,
+    "n_trivial": 164,
+    "n_nontrivial": 40,
+    "n_undecided": 0,
+    "share_trivial": 0.803921568627451,
+    "ci95": [
+     0.7440364109432417,
+     0.852572180545598
+    ],
+    "share_trivial_max": 0.803921568627451
+   },
+   {
+    "tau": 0.01,
+    "n": 204,
+    "n_trivial": 204,
+    "n_nontrivial": 0,
+    "n_undecided": 0,
+    "share_trivial": 1.0,
+    "ci95": [
+     0.981517360191317,
+     1.0
+    ],
+    "share_trivial_max": 1.0
+   }
+  ],
+  "C4": [
+   {
+    "tau": 0.0001,
+    "n": 66,
+    "n_trivial": 20,
+    "n_nontrivial": 46,
+    "n_undecided": 0,
+    "share_trivial": 0.30303030303030304,
+    "ci95": [
+     0.2055402105801948,
+     0.4221880694554426
+    ],
+    "share_trivial_max": 0.30303030303030304
+   },
+   {
+    "tau": 0.001,
+    "n": 66,
+    "n_trivial": 26,
+    "n_nontrivial": 40,
+    "n_undecided": 0,
+    "share_trivial": 0.3939393939393939,
+    "ci95": [
+     0.28503000494619546,
+     0.5145159919960708
+    ],
+    "share_trivial_max": 0.3939393939393939
+   },
+   {
+    "tau": 0.01,
+    "n": 66,
+    "n_trivial": 54,
+    "n_nontrivial": 12,
+    "n_undecided": 0,
+    "share_trivial": 0.8181818181818182,
+    "ci95": [
+     0.7085480732292817,
+     0.8928139359439193
+    ],
+    "share_trivial_max": 0.8181818181818182
+   }
+  ],
+  "C5": [
+   {
+    "tau": 0.0001,
+    "n": 70,
+    "n_trivial": 37,
+    "n_nontrivial": 33,
+    "n_undecided": 0,
+    "share_trivial": 0.5285714285714286,
+    "ci95": [
+     0.4132188746832562,
+     0.6409512360361571
+    ],
+    "share_trivial_max": 0.5285714285714286
+   },
+   {
+    "tau": 0.001,
+    "n": 70,
+    "n_trivial": 43,
+    "n_nontrivial": 27,
+    "n_undecided": 0,
+    "share_trivial": 0.6142857142857143,
+    "ci95": [
+     0.4971573558930424,
+     0.7195230869846111
+    ],
+    "share_trivial_max": 0.6142857142857143
+   },
+   {
+    "tau": 0.01,
+    "n": 70,
+    "n_trivial": 59,
+    "n_nontrivial": 8,
+    "n_undecided": 3,
+    "share_trivial": 0.8428571428571429,
+    "ci95": [
+     0.7401175342315778,
+     0.909923794401382
+    ],
+    "share_trivial_max": 0.8857142857142857
+   }
+  ],
+  "D1_100": [
+   {
+    "tau": 0.0001,
+    "n": 20,
+    "n_trivial": 0,
+    "n_nontrivial": 13,
+    "n_undecided": 7,
+    "share_trivial": 0.0,
+    "ci95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "share_trivial_max": 0.35
+   },
+   {
+    "tau": 0.001,
+    "n": 20,
+    "n_trivial": 0,
+    "n_nontrivial": 11,
+    "n_undecided": 9,
+    "share_trivial": 0.0,
+    "ci95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "share_trivial_max": 0.45
+   },
+   {
+    "tau": 0.01,
+    "n": 20,
+    "n_trivial": 6,
+    "n_nontrivial": 0,
+    "n_undecided": 14,
+    "share_trivial": 0.3,
+    "ci95": [
+     0.1454772448676043,
+     0.5189728183535235
+    ],
+    "share_trivial_max": 1.0
+   }
+  ],
+  "D1_200": [
+   {
+    "tau": 0.0001,
+    "n": 20,
+    "n_trivial": 0,
+    "n_nontrivial": 7,
+    "n_undecided": 13,
+    "share_trivial": 0.0,
+    "ci95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "share_trivial_max": 0.65
+   },
+   {
+    "tau": 0.001,
+    "n": 20,
+    "n_trivial": 0,
+    "n_nontrivial": 3,
+    "n_undecided": 17,
+    "share_trivial": 0.0,
+    "ci95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "share_trivial_max": 0.85
+   },
+   {
+    "tau": 0.01,
+    "n": 20,
+    "n_trivial": 0,
+    "n_nontrivial": 0,
+    "n_undecided": 20,
+    "share_trivial": 0.0,
+    "ci95": [
+     0.0,
+     0.16112515805281938
+    ],
+    "share_trivial_max": 1.0
+   }
+  ]
+ }
+}

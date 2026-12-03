@@ -1,0 +1,5 @@
+Pre-registered anytime benchmark of QUBO heuristics, exact solvers and local search
+Under our design, a rounded relaxation already solves most factor instances to target
+A cardinality-preserving QUBO sampler outpaces open-source exact solvers
+Local search beats QUBO pipelines on average and reaches the target more reliably
+Out of sample, minimum-variance risk rises with the in-sample optimisation gap

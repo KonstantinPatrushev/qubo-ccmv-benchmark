@@ -11,6 +11,7 @@ The rows are synthetic with hand-computed numbers; the test of the statistic its
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -188,3 +189,37 @@ def test_the_command_line_reads_registered_rows_and_writes_the_report(tmp_path):
     assert result["kind"] == "e2-h1c" and result["n_instances"] == 3
     assert {i["source"] for i in result["inputs"]} == {str(path), str(elig)}
     assert result["inputs"][0]["sha256"]
+
+
+def test_the_h1c_report_records_its_reference_runs(tmp_path):
+    """Replication check of 2026-11-14 (finding 5): which screening rounds gave the references must be in the report."""
+    selected = {"C1": [2000, 2001, 2002], "C2": [], "C3": []}
+    rows = []
+    for i, seed in enumerate(selected["C1"]):
+        rows += rows_for("C1", 100, seed, -0.05 - 1e-3 * (i + 1), -0.05)
+    path = tmp_path / "results.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    elig = tmp_path / "eligibility_test.json"
+    elig.write_text(json.dumps(report(selected)))
+    out = tmp_path / "h1c.json"
+    assert an.main(["h1c", "--rows", str(path), "--eligibility", str(elig), "--reference", str(path),
+                    "--out", str(out)]) == 0
+    refs = [i for i in json.loads(out.read_text())["inputs"] if i.get("role") == "reference"]
+    assert [r["source"] for r in refs] == [str(path)] and refs[0]["sha256"]
+
+
+def test_the_tau_curve_command_writes_every_cell_and_checks_the_target_of_the_plan(tmp_path):
+    """§12, 2026-11-14 (exploratory): the command reads the committed screening reports; at τ = 10⁻³ its counts are
+    those of the screening (the command stops otherwise)."""
+    from cif.experiments import e2_analysis as an
+
+    pilot = Path(__file__).resolve().parents[1] / "configs" / "E2" / "pilot"
+    reports = [pilot / "eligibility_test.json", pilot / "eligibility_dense.json"]
+    out = tmp_path / "a3_tau"
+    assert an.main(["a3-tau", "--eligibility", *map(str, reports), "--out", str(out)]) == 0
+    result = json.loads((out / "a3_tau.json").read_text(encoding="utf-8"))
+    assert result["kind"] == "e2-a3-tau" and result["confirmatory"] is False
+    assert set(result["cells"]) == {"C1", "C2", "C3", "C4", "C5", "D1_100", "D1_200"}
+    assert all([p["tau"] for p in curve] == [1e-4, 1e-3, 1e-2] for curve in result["cells"].values())
+    assert result["runs"] and all(entry["sha256"] for entry in result["inputs"])
+    assert (out / "a3_tau.csv").read_text(encoding="utf-8").startswith("cell,tau,n,n_trivial,")

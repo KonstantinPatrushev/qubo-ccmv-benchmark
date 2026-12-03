@@ -408,7 +408,7 @@ def _reference_rows(references: Iterable[Mapping]) -> tuple[list[Mapping], int]:
 def bench_instances(
     rows: Iterable[Mapping], reports: Sequence[Mapping], *, references: Iterable[Mapping] = (),
     refs: Mapping | None = None, budget_s: float = BUDGET_S, variant: str = "plus", drop_over_budget: bool = False,
-    qubo_role: str = REPRESENTATIVES["qubo"], exact_config: str | None = None,
+    qubo_role: str = REPRESENTATIVES["qubo"], exact_config: str | None = None, exact_best: Sequence[str] | None = None,
 ) -> list[dict]:
     """One dict per selected instance of the cells of ``reports``, in the order of the reports: the medians over the
     seeds of the primal integral of the three representatives (:data:`REPRESENTATIVES`) against the reference, and
@@ -424,11 +424,18 @@ def bench_instances(
     puts another tuned role of the same runs (``sa``, ``tabu``) in the place of the QUBO representative: a post hoc
     description (§12, 2026-10-19 (2)), never the confirmatory estimate. ``exact_config`` takes the rows of that
     exact configuration (by ``config_id``, with or without a role, e.g. from a later run) in the place of the exact
-    representative: the sensitivity to the exact baseline of §12, 2026-10-19, never the confirmatory estimate."""
+    representative: the sensitivity to the exact baseline of §12, 2026-10-19, never the confirmatory estimate.
+    ``exact_best`` (configuration ids) represents the exact class on each instance by the listed configuration with the
+    smallest median primal integral there, under the measure in use (§12, 2026-11-14: post hoc, ex post per instance,
+    in favour of the exact class); configurations without rows on an instance are left out of its choice."""
     pilot = _pilot()
+    if exact_config is not None and exact_best:
+        raise ValueError("exact_config and exact_best are alternatives: give one of them")
     representatives = {**REPRESENTATIVES, "qubo": qubo_role}
     if exact_config is not None:
         representatives["exact"] = f"config:{exact_config}"
+    if exact_best:
+        representatives["exact"] = "best:" + ",".join(exact_best)
     if variant not in pilot.PI_VARIANTS:
         raise ValueError(f"variant must be one of {pilot.PI_VARIANTS}, got {variant!r}")
     stage = "cold" if variant == "own" else "bench"
@@ -468,7 +475,10 @@ def bench_instances(
                 raise ValueError(f"{where}: no reference for {iid}")
             chosen: dict[str, list[Mapping]] = {}
             for key, role in representatives.items():
-                if key == "exact" and exact_config is not None:
+                if key == "exact" and exact_best:
+                    picked = _best_exact(group, exact_best, refs[iid], where=where, budget_s=budget_s,
+                                         variant=variant, drop_over_budget=drop_over_budget)
+                elif key == "exact" and exact_config is not None:
                     picked = [r for r in group if r.get("config_id") == exact_config]
                 else:
                     picked = [r for r in group if role in (r.get("roles") or ())]
@@ -480,7 +490,7 @@ def bench_instances(
                 chosen[key] = picked
             grid.append((cell, unit, where, iid, group, chosen))
     for (cell, size, role), ids in sorted(configs.items(), key=str):
-        if len(ids) > 1:
+        if len(ids) > 1 and not role.startswith("best:"):  # the best configuration may differ by instance
             raise ValueError(f"cell {cell}, size {size}: {len(ids)} configurations ({sorted(map(str, ids))}) for "
                              f"the role {role!r}: the rows are not those of one tuned report")
     for (cell, role), counts in sorted(seeds.items()):
@@ -490,6 +500,25 @@ def bench_instances(
     return [_instance_record(cell, unit, where, iid, group, chosen, refs[iid], budget_s=budget_s, variant=variant,
                              drop_over_budget=drop_over_budget)
             for cell, unit, where, iid, group, chosen in grid]
+
+
+def _best_exact(group: Sequence[Mapping], configs: Sequence[str], ref, *, where: str, budget_s: float, variant: str,
+                drop_over_budget: bool) -> list[Mapping]:
+    """The rows of the configuration among ``configs`` with the smallest median primal integral on the instance (ties:
+    the first in ``configs``), see :func:`bench_instances`."""
+    pilot = _pilot()
+    best, best_value = None, math.inf
+    for config in configs:
+        rows = [r for r in group if r.get("config_id") == config
+                and not (drop_over_budget and r.get("budget_ok") is False)]
+        if not rows:
+            continue
+        value = float(np.median([pilot.row_pi(r, ref, budget_s=budget_s, variant=variant) for r in rows]))
+        if value < best_value:
+            best, best_value = rows, value
+    if best is None:
+        raise ValueError(f"none of the exact configurations {list(configs)} has rows on the selected instance {where}")
+    return best
 
 
 def _instance_record(cell: str, unit, where: str, iid: str, group: Sequence[Mapping],
@@ -713,7 +742,7 @@ def _sensitivity(name: str, definition: str, instances: Sequence[Mapping], poole
 def h2_report(
     rows: Iterable[Mapping], reports: Sequence[Mapping], *, references: Iterable[Mapping] = (),
     cold_rows: Iterable[Mapping] = (), budget_s: float = BUDGET_S, n_boot: int = rq2.N_BOOT, seed: int = rq2.SEED,
-    qubo_role: str = REPRESENTATIVES["qubo"], exact_config: str | None = None,
+    qubo_role: str = REPRESENTATIVES["qubo"], exact_config: str | None = None, exact_best: Sequence[str] | None = None,
 ) -> dict:
     """The confirmatory estimate of H2 and H2b and everything around it (module docstring), from the rows of the
     bench stages, the finished eligibility reports of the test scan (``reports``: the test report and, for D1, the
@@ -723,7 +752,10 @@ def h2_report(
     adds the inputs and the code state to what this returns."""
     pilot = _pilot()
     rows, reports, cold_rows = list(rows), list(reports), list(cold_rows)
-    post_hoc = qubo_role != REPRESENTATIVES["qubo"] or exact_config is not None
+    if exact_config is not None and exact_best:
+        raise ValueError("exact_config and exact_best are alternatives: give one of them")
+    exact_best = list(exact_best) if exact_best else None
+    post_hoc = qubo_role != REPRESENTATIVES["qubo"] or exact_config is not None or exact_best is not None
     if post_hoc and cold_rows:
         raise ValueError("the cold runs hold the representatives only: the variant own cannot be formed for a post hoc "
                          f"choice (QUBO role {qubo_role!r}, exact configuration {exact_config!r}); leave out the cold "
@@ -732,7 +764,7 @@ def h2_report(
     used, ignored = _reference_rows(references)
     refs = pilot.reference_table([*rows, *used])
     instances = bench_instances(rows, reports, refs=refs, budget_s=budget_s, qubo_role=qubo_role,
-                                exact_config=exact_config)
+                                exact_config=exact_config, exact_best=exact_best)
     est, _ = _estimate(instances, pooled, n_boot=n_boot, seed=seed)
     family_size = max(1, len(pooled))
     settings_prespecified = bool(n_boot == rq2.N_BOOT and seed == rq2.SEED and budget_s == BUDGET_S)
@@ -746,6 +778,10 @@ def h2_report(
         warnings.append(f"post hoc sensitivity (§12, 2026-10-19): the exact class is represented by the configuration "
                         f"{exact_config!r}, not by the representative {REPRESENTATIVES['exact']!r}; not the confirmatory "
                         "estimate")
+    if exact_best is not None:
+        warnings.append(f"post hoc sensitivity (§12, 2026-11-14): the exact class is represented on each instance by the "
+                        f"best of the configurations {exact_best} (smallest median primal integral there, chosen ex post), "
+                        f"not by the representative {REPRESENTATIVES['exact']!r}; not the confirmatory estimate")
     if not settings_prespecified:
         warnings.append(f"the settings (n_boot = {n_boot}, seed = {seed}, budget_s = {budget_s}) are not the "
                         f"prespecified ones (n_boot = {rq2.N_BOOT}, seed = {rq2.SEED}, budget_s = {BUDGET_S}): this is "
@@ -771,7 +807,7 @@ def h2_report(
     sensitivity = {
         name: _sensitivity(name, definition, bench_instances(rows, reports, refs=refs, budget_s=budget_s,
                                                              qubo_role=qubo_role, exact_config=exact_config,
-                                                             **kwargs),
+                                                             exact_best=exact_best, **kwargs),
                            pooled, n_boot=n_boot, seed=seed)
         for name, (kwargs, definition) in SENSITIVITIES.items()}
     if cold_rows:
@@ -795,7 +831,8 @@ def h2_report(
             "cell_level": rq2.family_level(family_size), "band": [1.0 / rq2.EQUIVALENCE_FACTOR, rq2.EQUIVALENCE_FACTOR],
             "interval": "percentile", "prespecified": prespecified,
             **({"qubo_role": qubo_role} if qubo_role != REPRESENTATIVES["qubo"] else {}),
-            **({"exact_config": exact_config} if exact_config is not None else {})},  # the confirmatory schema stays
+            **({"exact_config": exact_config} if exact_config is not None else {}),
+            **({"exact_best": exact_best} if exact_best is not None else {})},  # the confirmatory schema stays
         "prespecified": PRESPECIFIED,
         "pooled": pooled_block,
         "descriptive": descriptive,
@@ -966,7 +1003,8 @@ def _h2_command(args: argparse.Namespace) -> int:
     rows, errors = pilot.load_rows(args.rows)
     cold, cold_errors = pilot.load_rows(args.cold)
     report = h2_report([*rows, *errors], reports, references=pilot.reference_rows(args.reference),
-                       cold_rows=[*cold, *cold_errors], qubo_role=args.qubo_role, exact_config=args.exact_config)
+                       cold_rows=[*cold, *cold_errors], qubo_role=args.qubo_role, exact_config=args.exact_config,
+                       exact_best=args.exact_best)
     inputs = [entry for role, paths in (("rows", args.rows), ("reference", args.reference), ("cold", args.cold))
               for entry in _run_inputs(paths, role)]
     inputs += [{**pilot._file_entry(path), "role": "eligibility"} for path in files]
@@ -999,6 +1037,47 @@ def _h2_command(args: argparse.Namespace) -> int:
                   f"outcome {part['outcome']}")
     for warning in report["warnings"]:
         print(f"WARNING: {warning}")
+    return 0
+
+
+def _a3_tau_command(args: argparse.Namespace) -> int:
+    """§12, 2026-11-14 (review r1, M5; exploratory): :func:`e2_eligibility.tau_curve` for every cell of the reports."""
+    taus = sorted(set(args.tau))
+    cells: dict[str, list] = {}
+    runs: set[str] = set()
+    for path in args.eligibility:
+        report = json.loads(path.read_text(encoding="utf-8"))
+        runs |= {e["run_id"] for e in report.get("inputs") or [] if isinstance(e, Mapping) and e.get("run_id")}
+        for cell, state in report["cells"].items():
+            curve = e2_eligibility.tau_curve(state["instances"], sorted({*taus, report["tau"]}))
+            (point,) = [c for c in curve if c["tau"] == report["tau"]]
+            est = state["estimate"]
+            got = (point["n"], point["n_trivial"], point["n_nontrivial"], point["n_undecided"])
+            want = (est["n_scanned"], est["n_trivial"], est["n_nontrivial"], est["n_undecided"])
+            if got != want:
+                raise ValueError(f"{path.name}, {cell}: at τ = {report['tau']} the curve gives {got}, the screening {want}")
+            cells[cell] = [c for c in curve if c["tau"] in taus]
+    state = registry._git_state()
+    result = {
+        "kind": "e2-a3-tau", "schema": "e2-a3-tau/1", "plan_version": "v2.4", "analysis": "exploratory",
+        "confirmatory": False,
+        "notice": "EXPLORATORY, descriptive (ANALYSIS_PLAN §12, 2026-11-14; review r1, M5): the A3 sample classified "
+                  "again at other targets by the recorded gaps; the share of trivial instances is a lower bound",
+        "settings": {"taus": taus, "level": 0.95},
+        "inputs": [{**_provenance(path), "role": "eligibility"} for path in args.eligibility], "runs": sorted(runs),
+        "code": {"git_sha": state.get("sha") or None, "git_dirty": state.get("dirty"), "branch": state.get("branch") or None},
+        "versions": {"python": sys.version.split()[0], **{p: metadata.version(p) for p in ("numpy", "pandas")}},
+        "cells": cells,
+    }
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "a3_tau.json").write_text(json.dumps(result, indent=1, ensure_ascii=False, allow_nan=False) + "\n",
+                                          encoding="utf-8")
+    table = pd.DataFrame([{"cell": cell, "tau": c["tau"], "n": c["n"], "n_trivial": c["n_trivial"],
+                           "n_nontrivial": c["n_nontrivial"], "n_undecided": c["n_undecided"],
+                           "share_trivial": c["share_trivial"], "ci95_low": c["ci95"][0], "ci95_high": c["ci95"][1],
+                           "share_trivial_max": c["share_trivial_max"]} for cell, curve in cells.items() for c in curve])
+    table.to_csv(args.out / "a3_tau.csv", index=False)
+    print(f"e2-a3-tau: {args.out}: {len(cells)} cells at τ = {taus} (exploratory)")
     return 0
 
 
@@ -1043,6 +1122,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                    help="post hoc sensitivity (§12, 2026-10-19): the rows of this exact configuration (config_id, e.g. "
                         "of a later run) in the place of the exact representative; the report is then not "
                         "confirmatory")
+    p.add_argument("--exact-best", nargs="+", default=None, metavar="CONFIG",
+                   help="post hoc sensitivity (§12, 2026-11-14): on each instance the exact class is represented by the "
+                        "listed configuration (config_id) with the smallest median primal integral there; not "
+                        "confirmatory; an alternative to --exact-config")
     p.add_argument("--out", type=Path, required=True, help="results directory: h2.json and the tables")
     p = sub.add_parser(
         "secondary", help="the secondary analyses of RQ2 (not confirmatory): time-to-target, t_primal and t_cert of "
@@ -1111,9 +1194,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--allow-incomplete", action="store_true",
                    help="analyse a grid with missing instances or tables (a rehearsal, a partial run); they are listed")
     p.add_argument("--out", type=Path, required=True, help="results directory: m11.json and the tables")
+    p = sub.add_parser(
+        "a3-tau", help="exploratory (§12, 2026-11-14): the share of trivial instances at other targets τ, from the "
+                       "screening reports",
+        description="The sample of the estimate of A3 of every cell, classified again at each τ by the gaps the "
+                    "screening recorded (cif.experiments.e2_eligibility.tau_curve); at the τ of the plan the counts "
+                    "must be those of the screening, or the command stops. Exploratory and descriptive.")
+    p.add_argument("--eligibility", type=Path, nargs="+", required=True,
+                   help="the screening reports (configs/E2/pilot/eligibility_test.json, eligibility_dense.json)")
+    p.add_argument("--tau", type=float, nargs="+", default=[1e-4, 1e-3, 1e-2], help="the targets")
+    p.add_argument("--out", type=Path, required=True, help="results directory: a3_tau.json and a3_tau.csv")
     args = parser.parse_args(argv)
     if args.command == "h2":
         return _h2_command(args)
+    if args.command == "a3-tau":
+        return _a3_tau_command(args)
     if args.command == "secondary":
         from cif.experiments import e2_secondary
 
@@ -1137,7 +1232,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         scales = {iid: ref.s_ref for iid, ref in e2_pilot.reference_table([*rows, *ref_rows]).items()}
     result = h1c_test([*rows, *errors], eligibility, scales=scales)
     inputs = [_provenance(p) if p.is_file() else _provenance(p / "results.jsonl") for p in args.rows]
-    result["inputs"] = [*inputs, _provenance(args.eligibility)]
+    # the screening rounds that gave the references (replication check of 2026-11-14: a re-run must know them)
+    references = [{**(_provenance(p) if p.is_file() else _provenance(p / "results.jsonl")), "role": "reference"}
+                  for p in (args.reference or [])]
+    result["inputs"] = [*inputs, _provenance(args.eligibility), *references]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=1, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
     print(f"e2-h1c: {args.out}: {result['n_instances']} instances ({result['n_zero']} zero), "
