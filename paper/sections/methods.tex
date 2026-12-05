@@ -15,10 +15,10 @@ a cardinality $K$, the long-only cardinality-constrained mean--variance (CCMV) p
 \end{equation}
 With annualised moments, $-f(w)$ is the portfolio's annual certainty equivalent. The minimum purchase is $l = 0$
 except on the OR-Library instances, which are solved with exactly $K$ assets ($\mathbf{1}^{\top} z = K$) and the minimum
-weight $\varepsilon$ of Chang et al.~\cite{chang2000heuristics} (Section~\ref{sec:design}). For a support $S$ with
+weight $\varepsilon$ of \citet{chang2000heuristics} (Section~\ref{sec:design}). For a support $S$ with
 $|S| \le K$, the \emph{refinement} $\mathrm{refine}(S)$ is the optimum of the convex quadratic program~(\ref{eq:ccmv})
 with the support fixed to $S$, and $F(S) = f(\mathrm{refine}(S))$. All methods share one implementation of the
-refinement: a direct call to Clarabel~\cite{goulart2026clarabel} (version \ver{0.11.1}) that reuses the problem
+refinement: a direct call to Clarabel~\citep{goulart2026clarabel} (version \ver{0.11.1}) that reuses the problem
 structure across calls.
 
 \paragraph{Common start} Every method in the anytime comparison receives the same warm start. The solution of the
@@ -32,7 +32,7 @@ start.
 \subsection{The QUBO surrogate and the two-stage pipeline}\label{sec:qubo}
 
 The QUBO-based heuristics use the equal-weight binary-inclusion surrogate common in quantum portfolio
-optimisation~\cite{lucas2014ising,glover2019quantum}: $x_i \in \{0, 1\}$ marks asset $i$ as held, the weights are set
+optimisation~\citep{lucas2014ising,glover2019quantum}: $x_i \in \{0, 1\}$ marks asset $i$ as held, the weights are set
 to $w = x/K$, and the cardinality constraint enters as a penalty,
 \begin{equation}\label{eq:qubo}
 H(x) = -\frac{1}{K}\,\mu^{\top}x + \frac{\lambda}{2K^{2}}\, x^{\top}\Sigma x + \lambda_c\, (\mathbf{1}^{\top}x - K)^{2},
@@ -40,14 +40,14 @@ H(x) = -\frac{1}{K}\,\mu^{\top}x + \frac{\lambda}{2K^{2}}\, x^{\top}\Sigma x + \
 where $\lambda_c$ is a multiple of the largest absolute coefficient of the objective terms; the multiple is tuned
 over $\{1, 3, 10, 30, 100\}$ (\ref{app:tuning}). Too small a multiple % num-ok: penalty multipliers of the plan
 lets the samplers return infeasible subsets; too large a multiple raises a barrier between feasible
-states~\cite{glover2019quantum}: at the multiples of the frozen tuning space, single-flip annealing did not leave the
+states~\citep{glover2019quantum}: at the multiples of the frozen tuning space, single-flip annealing did not leave the
 common start (Section~\ref{sec:res-rq1}). A sampler returns low-energy subsets of size $K$; the pipeline refines them
 with the true objective and keeps the best, so its output is a CCMV portfolio, not an equal-weight one. Three samplers
-are compared. Single-flip simulated annealing~\cite{kirkpatrick1983optimization} and tabu
-search~\cite{glover1986future}, as implemented in \texttt{dwave-samplers} (version \ver{1.7.0}), minimise the penalty
+are compared. Single-flip simulated annealing~\citep{kirkpatrick1983optimization} and tabu
+search~\citep{glover1986future}, as implemented in \texttt{dwave-samplers} (version \ver{1.7.0}), minimise the penalty
 QUBO~(\ref{eq:qubo}). Our simulated annealing over $K$-subsets with swap moves (swap-SA) minimises the same energy
 without the penalty term, since every state has exactly $K$ assets; it is the classical analogue of the
-constraint-preserving mixers of quantum alternating operator ansätze~\cite{hadfield2019quantum}. All three are
+constraint-preserving mixers of quantum alternating operator ansätze~\citep{hadfield2019quantum}. All three are
 classical QUBO-based heuristics in the sense used here: they rank subsets by the binary surrogate.
 
 Swap-SA (Algorithm~\ref{alg:swapsa}) runs independent chains (reads) over $K$-subsets. A move exchanges a held asset
@@ -113,12 +113,12 @@ $E_{\mathrm{samp}}(m) = E_{\mathrm{pipe}}(m) - E_{\mathrm{form}}(m)$.
 \subsection{Local search on the true objective}\label{sec:ls}
 
 The local search works on the true objective, never on the surrogate; it belongs to the class of local searches over
-sets of assets for constrained portfolio selection~\cite{schaerf2002local,digaspero2011hybrid}, here with the weights
+sets of assets for constrained portfolio selection~\citep{schaerf2002local,digaspero2011hybrid}, here with the weights
 of every candidate support computed by the convex refinement. A
 greedy construction adds, $K$ times, the asset whose addition gives the best refined value; a descent then exchanges
 one held asset for one not held, refining each candidate support, with first or best improvement, until no exchange
 improves. Restarts draw each greedy choice at random from the three best candidates, a restricted candidate list as
-in GRASP~\cite{feo1995greedy}; the list size is an implementation constant outside the tuning space. Refined supports
+in GRASP~\citep{feo1995greedy}; the list size is an implementation constant outside the tuning space. Refined supports
 are memoised within a run. In the anytime runs, the search starts from the common start and updates its incumbent
 after every improving exchange (Algorithm~\ref{alg:ls}). A neighbourhood scan costs at most $K(N - K)$ refinements; an
 exchange is taken only if it improves $F$ by more than $10^{-9}$ times the scale of the current portfolio. The number
@@ -146,14 +146,14 @@ w))$ \Until{no swap improves $F(S)$}
 
 \subsection{Exact methods}\label{sec:exact}
 
-The exact class has four candidates: SCIP~\cite{hojny2025scip} through PySCIPOpt~\cite{maher2016pyscipopt}
+The exact class has four candidates: SCIP~\citep{hojny2025scip} through PySCIPOpt~\citep{maher2016pyscipopt}
 (SCIP \ver{10.0}) with a big-M model, or with the perspective
-reformulation~\cite{frangioni2005perspective,gunluk2010perspective} of either the diagonal
-$D = \lambda_{\min}(\Sigma)\, I$ or a diagonal from a semidefinite program~\cite{frangioni2007sdp} (only for $N$ up to
-150, where the program fits in memory); and multi-tree outer approximation~\cite{duran1986outer} on the perspective
-reformulation, following Bertsimas and Cory-Wright~\cite{bertsimas2022scalable} but without their ridge term. Outer
+reformulation~\citep{frangioni2005perspective,gunluk2010perspective} of either the diagonal
+$D = \lambda_{\min}(\Sigma)\, I$ or a diagonal from a semidefinite program~\citep{frangioni2007sdp} (only for $N$ up to
+150, where the program fits in memory); and multi-tree outer approximation~\citep{duran1986outer} on the perspective
+reformulation, following \citet{bertsimas2022scalable} but without their ridge term. Outer
 approximation combines subgradient cuts of the convex function of the binaries, a HiGHS master
-problem~\cite{huangfu2017parallelizing} (version \ver{1.13.1}) solved afresh after each cut, and the shared refinement
+problem~\citep{huangfu2017parallelizing} (version \ver{1.13.1}) solved afresh after each cut, and the shared refinement
 for the subproblems. Before the master becomes binary, its linear relaxation is cut at its own optimum until its bound
 converges (Kelley's method), which gives the Boolean relaxation of the perspective reformulation. Each iteration then
 evaluates the master's support by the refinement, adds the cut there and passes the incumbent to HiGHS as a starting

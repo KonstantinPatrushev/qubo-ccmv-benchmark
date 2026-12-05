@@ -1,7 +1,7 @@
 % main.tex — manuscript for Computers & Operations Research (Elsevier, class elsarticle).
 % Numbers only through \res{<key>} (generated/numbers.tex, scripts/paper_numbers.py); claims — paper/CLAIMS.md;
 % references — refs.bib, verified by tools/lit/verify_bib.py. Build: latexmk -pdf main.tex (from paper/).
-\documentclass[preprint,12pt]{elsarticle}
+\documentclass[preprint,12pt,authoryear]{elsarticle}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb}
@@ -85,11 +85,15 @@ paper is generated, and the frozen analysis plan with its RFC~3161 timestamp are
 \url{https://github.com/KonstantinPatrushev/qubo-ccmv-benchmark}
 (code under the MIT licence, results under CC BY 4.0) % num-ok: licence name
 and archived on Zenodo, \url{https://doi.org/10.5281/zenodo.24218405}. The OR-Library problems are
-public~\cite{beasley1990orlibrary}. The 49 industry portfolios and their risk-free rate come from Kenneth French's data
-library\footnote{\url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html}}, and the US risk-free
-rate is the FRED series DTB3\footnote{\url{https://fred.stlouisfed.org/series/DTB3}}. S\&P~500 membership was
-reconstructed from public Wikipedia pages, and prices and volumes were downloaded from Yahoo Finance; these data are not
-redistributed, but the archive contains the code that downloads and builds them and the hashes of the files used.
+public~\citep{beasley1990orlibrary}. The 49 industry portfolios and their risk-free rate come from Kenneth French's data
+library\footnote{\url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html} (accessed 8 October
+2026).}, and the US risk-free rate is the FRED series DTB3\footnote{\url{https://fred.stlouisfed.org/series/DTB3}
+(accessed 4 October 2026).}. S\&P~500 membership was reconstructed from public Wikipedia pages\footnote{``List of
+S\&P 500 companies'', \url{https://en.wikipedia.org/w/index.php?oldid=1376729338}, and ``Historical components of the
+S\&P 500'', \url{https://en.wikipedia.org/w/index.php?oldid=1376064088}: the revisions current when accessed, 4 October
+2026.}, and prices and volumes were downloaded from Yahoo Finance\footnote{\url{https://finance.yahoo.com}, through
+the Python package yfinance 1.2.2 (accessed 4--8 October 2026).}; these data are not redistributed, but the archive
+contains the code that downloads and builds them and the hashes of the files used.
 
 \section*{CRediT authorship contribution statement}
 \textbf{Sergey M. Avdoshin:} Conceptualization, Supervision, Writing -- review \& editing.
@@ -99,13 +103,6 @@ Data curation, Writing -- original draft, Visualization.
 \section*{Declaration of competing interest}
 The authors declare that they have no known competing financial interests or personal relationships that could have
 appeared to influence the work reported in this paper.
-
-\section*{Acknowledgements}
-% Reporting rules of the HSE supercomputer (hpc.hse.ru/users/report, read 2026-11-04): the required phrase and the
-% optional reference to the counter article. The runs of this paper were on another server (Section 4.4); the earlier
-% study it builds on was computed in part on the HSE supercomputer (its own acknowledgement), hence the scope.
-The supercomputer of HSE University~\cite{kostenetskiy2026high} was used to conduct the computational research of the
-earlier study on which this work builds~\cite{avdoshin2026discrete}.
 
 \section*{Funding}
 This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit
@@ -120,7 +117,14 @@ and to check the consistency of the text with the results and the references. Af
 reviewed and edited the content as needed and take full responsibility for the content of the published article. The use
 of the same tool for code and analysis is described in Section~\ref{sec:code}. % accepted by the authors 2026-11-04; language editing added 2026-12-03 (authors); true at submission
 
-\bibliographystyle{elsarticle-num}
+\section*{Acknowledgements}
+% Reporting rules of the HSE supercomputer (hpc.hse.ru/users/report, read 2026-11-04): the required phrase and the
+% optional reference to the counter article. The runs of this paper were on another server (Section 4.4); the earlier
+% study it builds on was computed in part on the HSE supercomputer (its own acknowledgement), hence the scope.
+The supercomputer of HSE University~\citep{kostenetskiy2026high} was used to conduct the computational research of the
+earlier study on which this work builds~\citep{avdoshin2026discrete}.
+
+\bibliographystyle{elsarticle-harv}
 \bibliography{refs}
 
 \end{document}

@@ -2,35 +2,35 @@
 % Draft for the author's review (plan of sections approved 2026-10-18, PLAN §6: motivation, four contributions).
 \section{Introduction}\label{sec:intro}
 
-Markowitz's mean--variance model~\cite{markowitz1952portfolio} with a limit on the number of assets held is a
-mixed-integer quadratic program, and the cardinality constraint makes it NP-hard~\cite{gao2013optimal}. Exact methods
+Markowitz's mean--variance model~\citep{markowitz1952portfolio} with a limit on the number of assets held is a
+mixed-integer quadratic program, and the cardinality constraint makes it NP-hard~\citep{gao2013optimal}. Exact methods
 based on perspective reformulations and outer approximation solve instances with hundreds of assets, mostly with
-commercial solvers~\cite{mencarelli2018complex,frangioni2009computational,bertsimas2022scalable}, and the problem has a
-long tradition of heuristics~\cite{chang2000heuristics,schaerf2002local}. Over the last decade, the
+commercial solvers~\citep{mencarelli2018complex,frangioni2009computational,bertsimas2022scalable}, and the problem has a
+long tradition of heuristics~\citep{chang2000heuristics,schaerf2002local}. Over the last decade, the
 cardinality-constrained mean--variance (CCMV) problem has also become a standard test case for quadratic unconstrained
-binary optimisation (QUBO) formulations~\cite{lucas2014ising,glover2019quantum} and for the samplers that minimise them,
-from quantum and hybrid annealers to simulated annealing and tabu
-search~\cite{herman2023quantum,venturelli2019reverse,mugel2022dynamic,lozano2026where}. A typical pipeline samples
+binary optimisation (QUBO) formulations~\citep{lucas2014ising,glover2019quantum} and for the samplers that minimise
+them, from quantum and hybrid annealers to simulated annealing and tabu
+search~\citep{herman2023quantum,venturelli2019reverse,mugel2022dynamic,lozano2026where}. A typical pipeline samples
 subsets of assets from a binary surrogate of the problem and computes the weights of the best subsets by convex
-optimisation~\cite{morapakula2025endtoend}. With simulated annealing or tabu search as the sampler, such a pipeline is a
-classical heuristic in its own right and a standard baseline for quantum samplers.
+optimisation~\citep{morapakula2025endtoend}. With simulated annealing or tabu search as the sampler, such a pipeline is
+a classical heuristic in its own right and a standard baseline for quantum samplers.
 
 Whether such pipelines are worth running is a question of comparison, and published comparisons are hard to interpret.
 First, positive results rest mostly on proprietary hybrid services and on weak, untuned or differently timed classical
-baselines~\cite{mugel2022dynamic,lang2022strategic,kim2025quantum}, whereas studies with strong classical solvers find
-that these solve the portfolio problems considered~\cite{lozano2026where,stopfer2025quantum,chen2025benchmarking}.
+baselines~\citep{mugel2022dynamic,lang2022strategic,kim2025quantum}, whereas studies with strong classical solvers find
+that these solve the portfolio problems considered~\citep{lozano2026where,stopfer2025quantum,chen2025benchmarking}.
 Second, in the binary studies we reviewed, the reference optimum is that of the surrogate itself, so the loss the
 surrogate causes on the actual problem, with continuous weights, has not been
-measured~\cite{brandhofer2022benchmarking,lozano2026where,lozano2026penalty}. Third, local search on the true objective
-with continuous weights~\cite{schaerf2002local,digaspero2011hybrid}, the classical counterpart of a pipeline that
+measured~\citep{brandhofer2022benchmarking,lozano2026where,lozano2026penalty}. Third, local search on the true objective
+with continuous weights~\citep{schaerf2002local,digaspero2011hybrid}, the classical counterpart of a pipeline that
 searches over subsets, is absent from the comparisons we reviewed. Fourth, the closest recent
-benchmarks~\cite{mancilla2026constrained,lozano2026where,lozano2026penalty} do not check whether the cardinality
+benchmarks~\citep{mancilla2026constrained,lozano2026where,lozano2026penalty} do not check whether the cardinality
 constraint binds, although discretised portfolio problems with convex costs can be easy near the solution of their
-continuous relaxation~\cite{rubiogarcia2022portfolio}, and on such instances comparing methods is uninformative.
+continuous relaxation~\citep{rubiogarcia2022portfolio}, and on such instances comparing methods is uninformative.
 Standards for such benchmarks call for the best classical algorithms, equal stopping criteria and budgets, and equal
-tuning effort~\cite{barr1995designing,ronnow2014defining,dunning2018what,bucher2024towards,koch2026quantum}. Finally, it
-is not clear that the optimiser's accuracy matters for the portfolio out of sample, where estimation error in the inputs
-may dominate~\cite{michaud1989markowitz,gilli2011optimal}.
+tuning effort~\citep{barr1995designing,ronnow2014defining,dunning2018what,bucher2024towards,koch2026quantum}. Finally,
+it is not clear that the optimiser's accuracy matters for the portfolio out of sample, where estimation error in the
+inputs may dominate~\citep{michaud1989markowitz,gilli2011optimal}.
 
 We address these points in a pre-registered benchmark with three research questions. RQ1 asks how far the equal-weight
 binary surrogate limits a QUBO pipeline and how much loss the sampler adds. RQ2 asks whether, on instances where the
@@ -40,7 +40,7 @@ accuracy matters for the portfolio out of sample. We call the comparison \emph{a
 of each method's best solution over the whole time budget, not only at its end: an anytime method can be stopped at any
 moment and returns the best solution found so far, which improves with time. The paper makes four contributions.
 \begin{enumerate}
-\item A pre-registered benchmark~\cite{nosek2018preregistration}: the hypotheses, instances, metrics, tests and the
+\item A pre-registered benchmark~\citep{nosek2018preregistration}: the hypotheses, instances, metrics, tests and the
 wording of every outcome were fixed and publicly time-stamped before the pilot runs, every later change is a dated entry
 in a deviation log (\ref{app:deviations}), and every reported number is generated by code from registered runs.
 \item An attribution of the QUBO pipeline's error to the surrogate and to the sampler, measured against certified optima
@@ -49,9 +49,9 @@ how often a combinatorial search is needed at all.
 \item An anytime comparison of three classes of methods from a common start, with equal budgets and one tuning protocol:
 QUBO pipelines with penalty and cardinality-preserving samplers, open-source exact solvers (SCIP with the perspective
 reformulation and a multi-tree outer approximation with an open-source master problem), and local search on the true
-objective; together with a validation of the exact stack against published times~\cite{bertsimas2022scalable}. The exact
-solvers are open-source so that every run can be repeated from the archive without a licence; the validation shows what
-this costs.
+objective; together with a validation of the exact stack against published times~\citep{bertsimas2022scalable}. The
+exact solvers are open-source so that every run can be repeated from the archive without a licence; the validation shows
+what this costs.
 \item A test of whether optimisation accuracy matters out of sample, with alternative supports enumerated exactly by
 cuts that exclude the supersets of better supports, their measured in-sample gaps and pre-registered equivalence tests.
 \end{enumerate}
@@ -79,7 +79,7 @@ the comparison is inconclusive.
 \end{enumerate}
 
 \paragraph{Relation to our earlier study} This paper revisits our earlier study of the same
-pipeline~\cite{avdoshin2026discrete}, which compared open-source mixed-integer solvers, called through a modelling
+pipeline~\citep{avdoshin2026discrete}, which compared open-source mixed-integer solvers, called through a modelling
 layer, with simulated annealing on the binary surrogate, measured the pipeline's gap to the best solution found on a
 synthetic family whose volatilities grow with the number of assets, and named candidate sources of that gap without
 separating them. This study asks three questions that the earlier one left open: how much of the pipeline's loss is due

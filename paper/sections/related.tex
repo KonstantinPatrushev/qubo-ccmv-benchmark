@@ -2,64 +2,65 @@
 % literature reviews docs/lit/*.md. Draft for the author's review (plan of sections approved 2026-10-18, PLAN §6).
 \section{Related work}\label{sec:related}
 
-\paragraph{Exact methods} The CCMV problem is NP-hard~\cite{gao2013optimal}. Early exact methods were branch-and-bound
-algorithms over subsets of assets with specialised relaxations~\cite{bienstock1996computational,bertsimas2007algorithm}.
-The state of the art strengthens the continuous relaxation with the perspective reformulation of a diagonal part of
-$\Sigma$, written as cuts~\cite{frangioni2005perspective,frangioni2009computational} or as second-order
-cones~\cite{gunluk2010perspective,akturk2009strong}, with the diagonal chosen by semidefinite
-programming~\cite{frangioni2007sdp,zheng2014improving}, and solves the resulting convex binary problem by outer
-approximation with cutting planes~\cite{bertsimas2022scalable,wei2023outer}; Lagrangian
-approaches~\cite{shaw2008lagrangian,gao2013optimal} and dual bounds with a depth-first branch and
-bound~\cite{xu2024efficient} complete the picture. Most of these studies use commercial solvers. Among open-source
-tools, SCIP separates perspective cuts~\cite{bestuzheva2023computational,bolusani2024scip} and HiGHS can solve the
-master problem of a multi-tree outer approximation~\cite{huangfu2017parallelizing}, but we found no complete open-source
-implementation of the single-tree outer approximation.
+\paragraph{Exact methods} The CCMV problem is NP-hard~\citep{gao2013optimal}. Early exact methods were branch-and-bound
+algorithms over subsets of assets with specialised
+relaxations~\citep{bienstock1996computational,bertsimas2007algorithm}. The state of the art strengthens the continuous
+relaxation with the perspective reformulation of a diagonal part of $\Sigma$, written as
+cuts~\citep{frangioni2005perspective,frangioni2009computational} or as second-order
+cones~\citep{gunluk2010perspective,akturk2009strong}, with the diagonal chosen by semidefinite
+programming~\citep{frangioni2007sdp,zheng2014improving}, and solves the resulting convex binary problem by outer
+approximation with cutting planes~\citep{bertsimas2022scalable,wei2023outer}; Lagrangian
+approaches~\citep{shaw2008lagrangian,gao2013optimal} and dual bounds with a depth-first branch and
+bound~\citep{xu2024efficient} complete the picture. Most of these studies use commercial solvers. Among open-source
+tools, SCIP separates perspective cuts~\citep{bestuzheva2023computational,bolusani2024scip} and HiGHS can solve the
+master problem of a multi-tree outer approximation~\citep{huangfu2017parallelizing}, but we found no complete
+open-source implementation of the single-tree outer approximation.
 
 \paragraph{Heuristics and local search} Genetic algorithms, tabu search and simulated annealing on the OR-Library
-problems~\cite{chang2000heuristics} and local search with hill climbing, annealing and tabu
-search~\cite{schaerf2002local} established the heuristic tradition, followed by heuristics for the
-cardinality-constrained frontier~\cite{woodsideoriakhi2011heuristic}, hybrids that search over subsets and compute the
-weights by quadratic programming~\cite{ruiztorrubiano2010hybrid,digaspero2011hybrid,akbay2020parallel},
-relaxation-and-rounding schemes~\cite{fu2023comparative} and Boolean relaxations~\cite{moka2025scalable}. Much of this
+problems~\citep{chang2000heuristics} and local search with hill climbing, annealing and tabu
+search~\citep{schaerf2002local} established the heuristic tradition, followed by heuristics for the
+cardinality-constrained frontier~\citep{woodsideoriakhi2011heuristic}, hybrids that search over subsets and compute the
+weights by quadratic programming~\citep{ruiztorrubiano2010hybrid,digaspero2011hybrid,akbay2020parallel},
+relaxation-and-rounding schemes~\citep{fu2023comparative} and Boolean relaxations~\citep{moka2025scalable}. Much of this
 literature measures the quality of a heuristic against the unconstrained efficient frontier rather than a certified
-optimum of the CCMV problem~\cite{chang2000heuristics,mansouri2021markowitz}, although optimal or best-known solutions
-of the standard data sets have been published~\cite{cesarone2013new}. Gilli and Schumann discuss heuristic optimisation
-in finance and its precision~\cite{gilli2012heuristic,gilli2011optimal}. Local search remains an active approach to the
-problem~\cite{bouzeria2026local}, and local search with single-variable swaps is also the core of fast methods for
-best-subset selection~\cite{hazimeh2020fast}.
+optimum of the CCMV problem~\citep{chang2000heuristics,mansouri2021markowitz}, although optimal or best-known solutions
+of the standard data sets have been published~\citep{cesarone2013new}. \citet{gilli2011optimal,gilli2012heuristic}
+discuss heuristic optimisation in finance and its precision. Local search remains an active approach to the
+problem~\citep{bouzeria2026local}, and local search with single-variable swaps is also the core of fast methods for
+best-subset selection~\citep{hazimeh2020fast}.
 
 \paragraph{QUBO formulations and annealing} Applied to portfolios, Ising and QUBO formulations of combinatorial
-problems~\cite{lucas2014ising,glover2019quantum} fall into three families: binary inclusion with equal
-weights~\cite{brandhofer2022benchmarking,kilic2026reproducible,lozano2026where}, weights encoded in
-bits~\cite{mugel2022dynamic,stopfer2025quantum}, and binary selection followed by convex
-weights~\cite{morapakula2025endtoend}. There is no standard for calibrating the cardinality
-penalty~\cite{hodson2019portfolio,verma2022penalty,lozano2026penalty}. Demonstrations on quantum and hybrid
-annealers~\cite{venturelli2019reverse,grant2021benchmarking,mugel2022dynamic,lang2022strategic,morapakula2025endtoend}
+problems~\citep{lucas2014ising,glover2019quantum} fall into three families: binary inclusion with equal
+weights~\citep{brandhofer2022benchmarking,kilic2026reproducible,lozano2026where}, weights encoded in
+bits~\citep{mugel2022dynamic,stopfer2025quantum}, and binary selection followed by convex
+weights~\citep{morapakula2025endtoend}. There is no standard for calibrating the cardinality
+penalty~\citep{hodson2019portfolio,verma2022penalty,lozano2026penalty}. Demonstrations on quantum and hybrid
+annealers~\citep{venturelli2019reverse,grant2021benchmarking,mugel2022dynamic,lang2022strategic,morapakula2025endtoend}
 are mostly feasibility studies without a strong exact baseline; where an exact solution is computed, it is computed
-classically~\cite{sakuler2025real}. Independent benchmarks and
-audits~\cite{kim2025quantum,stopfer2025quantum,chen2025benchmarking,lozano2026where,lozano2026penalty} disagree on
+classically~\citep{sakuler2025real}. Independent benchmarks and
+audits~\citep{kim2025quantum,stopfer2025quantum,chen2025benchmarking,lozano2026where,lozano2026penalty} disagree on
 whether hybrid annealing has an advantage, and the disagreement stems from how time is measured and from the strength
 and tuning of the classical baselines. The classical QUBO heuristics used as baselines are simulated
-annealing~\cite{kirkpatrick1983optimization} and tabu search: \texttt{dwave-samplers} implements the multistart variant
-of Palubeckis~\cite{palubeckis2004multistart}, and diversification-driven tabu search~\cite{glover2010diversification}
+annealing~\citep{kirkpatrick1983optimization} and tabu search: \texttt{dwave-samplers} implements the multistart variant
+of \citet{palubeckis2004multistart}, and diversification-driven tabu search~\citep{glover2010diversification}
 is a strong reference for unconstrained binary quadratic problems; no heuristic dominates across instance
-families~\cite{dunning2018what}. In the studies we reviewed, the reference optimum is that of the binary surrogate
+families~\citep{dunning2018what}. In the studies we reviewed, the reference optimum is that of the binary surrogate
 itself, so the gap between the refined best subset of the surrogate and the optimum of the mixed-integer problem with
 continuous weights has not been measured.
 
-\paragraph{Benchmarking methodology} Guidelines for computational experiments with heuristics~\cite{barr1995designing},
-best practices for benchmarking optimisation algorithms~\cite{beiranvand2017best,bartzbeielstein2020benchmarking} and
+\paragraph{Benchmarking methodology} Guidelines for computational experiments with heuristics~\citep{barr1995designing},
+best practices for benchmarking optimisation algorithms~\citep{beiranvand2017best,bartzbeielstein2020benchmarking} and
 standards for comparing quantum and QUBO methods call for the best classical algorithms, equal stopping criteria and
-budgets, equal tuning effort and open code~\cite{ronnow2014defining,dunning2018what,bucher2024towards,koch2026quantum}.
-Hooker argued for controlled experiments that explain the performance of heuristics instead of competitive
-testing~\cite{hooker1995testing}; our hypotheses about the surrogate, the sampler and the triviality of instances follow
+budgets, equal tuning effort and open code~\citep{ronnow2014defining,dunning2018what,bucher2024towards,koch2026quantum}.
+\citet{hooker1995testing} argued for controlled experiments that explain the performance of heuristics instead of
+competitive testing; our hypotheses about the surrogate, the sampler and the triviality of instances follow
 that view. Anytime comparisons of heuristics with exact solvers use the primal
-integral~\cite{berthold2013measuring,berthold2020confined}, time-to-target plots~\cite{aiex2006ttt}, applied to
-portfolio problems with a target from the continuous relaxation~\cite{rubiogarcia2022portfolio}, and performance
-profiles~\cite{dolan2002benchmarking}, whose interpretation depends on the set of solvers~\cite{gould2016note}; the
-performance of exact solvers varies with the random seed and the order of the model~\cite{lodi2013performance}. Out of
-sample, differences in Sharpe ratios are tested with the studentised bootstrap of Ledoit and
-Wolf~\cite{ledoit2008robust} and equivalence with two one-sided
-tests~\cite{schuirmann1987comparison,lakens2017equivalence}. We found no study that combines certified optima,
+integral~\citep{berthold2013measuring,berthold2020confined}, time-to-target plots~\citep{aiex2006ttt}, applied to
+portfolio problems with a target from the continuous relaxation~\citep{rubiogarcia2022portfolio}, and performance
+profiles~\citep{dolan2002benchmarking}, whose interpretation depends on the set of solvers~\citep{gould2016note}; the
+performance of exact solvers varies with the random seed and the order of the model~\citep{lodi2013performance}. Out of
+sample, differences in Sharpe ratios are tested with the studentised bootstrap of
+\citet{ledoit2008robust} and equivalence with two one-sided
+tests~\citep{schuirmann1987comparison,lakens2017equivalence}. We found no study that combines certified optima,
 controlled in-sample gaps and formal equivalence tests to ask whether the accuracy of a cardinality-constrained
 portfolio matters out of sample.

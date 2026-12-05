@@ -13,7 +13,7 @@ and recorded before the confirmatory runs. Every later change is a dated entry i
 and the hypotheses it affects; \ref{app:deviations} lists those that bear on the results. The plan and its log are in
 Russian; the code archive holds them with the timestamped original, an English translation and a table that maps
 every output promised by the plan to where it is reported or why it is absent. Results from earlier work, including
-our previous paper on the same problem~\cite{avdoshin2026discrete}, count as exploratory: confirmatory claims rest
+our previous paper on the same problem~\citep{avdoshin2026discrete}, count as exploratory: confirmatory claims rest
 only on new instances, seeds and periods. Calibration and test instances use disjoint seed ranges, as do the solver
 seeds of the calibration and test runs.
 
@@ -24,9 +24,9 @@ sector factors and idiosyncratic risk, and $\mu$ through the factor betas; its p
 volatilities (and betas). In C1--C3, the cardinality is half the support size of the continuous optimum,
 $K = \lfloor s_{\mathrm{cont}}/2 \rfloor$, so the constraint binds by construction. The S\&P~500 bootstrap (C4) samples
 a month end between 2013 and 2025, takes the 200 constituents with the largest dollar volume on that date, and
-estimates $\mu$ by the sample mean and $\Sigma$ by Ledoit--Wolf shrinkage~\cite{ledoit2004wellconditioned} on a
+estimates $\mu$ by the sample mean and $\Sigma$ by Ledoit--Wolf shrinkage~\citep{ledoit2004wellconditioned} on a
 bootstrap of the 756 preceding trading days. The pre-registered rule for its risk aversion found no admissible value,
-so C4 is descriptive. The OR-Library cell (C5) uses the five problems of Chang et al.~\cite{chang2000heuristics} with
+so C4 is descriptive. The OR-Library cell (C5) uses the five problems of \citet{chang2000heuristics} with
 their constraints and 25 values of $\lambda$ per problem; its clusters are the problems (ports). The dense family (D1)
 is a stress test kept from our earlier experiments and is descriptive.
 
@@ -41,7 +41,7 @@ Cell & Family & $N$ & $K$ \\
 RQ1 pairs & factor, $h \in \{0.15, 0.45\}$, 80 pairs & 16, 24 & $\lfloor s_{\mathrm{cont}}/2 \rfloor$ clipped to $[3, 8]$, per pair \\ % num-ok: design constants of the plan
 C1, C2, C3 & factor, $\lambda = 5$ & 100, 200, 400 & $\lfloor s_{\mathrm{cont}}/2 \rfloor$ \\
 C4 & S\&P 500 bootstrap, $\lambda = 20$ (descriptive) & 200 & $\lfloor s_{\mathrm{cont}}/2 \rfloor$ \\
-C5 & OR-Library~\cite{chang2000heuristics}, $\mathbf{1}^{\top}z = K$, $\varepsilon = 0.01$, 25 $\lambda$ per port & 31--225 & 10 \\ % num-ok: design constants of the plan
+C5 & OR-Library~\citep{chang2000heuristics}, $\mathbf{1}^{\top}z = K$, $\varepsilon = 0.01$, 25 $\lambda$ per port & 31--225 & 10 \\ % num-ok: design constants of the plan
 D1 & dense $\Sigma$ (descriptive) & 100, 200 & $\lceil N/4 \rceil$ \\
 \midrule
 E3 & FF49 industries (primary); S\&P~500 at date, top 100 (US) & 49; 100 & $K_f$ per fold \\
@@ -75,8 +75,8 @@ $s_{\mathrm{ref}} = |\mu^{\top}w_{\mathrm{ref}}|
 + \frac{\lambda}{2} w_{\mathrm{ref}}^{\top}\Sigma w_{\mathrm{ref}} > 0$.
 The reference is the certified optimum where SCIP closes the gap to $10^{-6} s_{\mathrm{ref}}$ within two hours, and
 otherwise the best known value over all runs; its type is reported. The primary measure for RQ2 is the primal
-integral~\cite{berthold2013measuring} after the common start,
-$\mathrm{PI}^{+}(T) = \frac{1}{T}\int_{t_0}^{T} \min(1, \hat g(f_{\mathrm{inc}}(t)))\, dt$ with $T = 60$~s and $t_0$
+integral~\citep{berthold2013measuring} after the common start,
+$\mathrm{PI}^{+}(T) = (1/T)\int_{t_0}^{T} \min(1, \hat g(f_{\mathrm{inc}}(t)))\, dt$ with $T = 60$~s and $t_0$
 the time to build the start: on $[0, t_0)$ every method has the same integrand, which would otherwise pull all ratios
 towards one. A method is \emph{anytime} if it can be stopped at any moment and returns its best solution so far, which
 improves with time; $\mathrm{PI}^{+}$ measures the quality of the incumbent over the whole budget, not only at its end.
@@ -90,7 +90,7 @@ $R_b = \mathrm{PI}^{+}(\text{QUBO})/\mathrm{PI}^{+}(\text{LS})$.
 Secondary measures are the time to the target $\hat g \le \tau$, end to end and censored at the budget, with
 Kaplan--Meier medians over seeds and $\tau = 10^{-4}$ as a sensitivity; the time of the last improvement of the exact
 representative's incumbent ($t_{\mathrm{primal}}$) and its time to the certificate; performance
-profiles~\cite{dolan2002benchmarking}; time-to-target curves~\cite{aiex2006ttt}; and the delay to a method's first own
+profiles~\citep{dolan2002benchmarking}; time-to-target curves~\citep{aiex2006ttt}; and the delay to a method's first own
 solution, measured in cold runs without the common start. The sensitivities of the primal integral are the integral over
 $[0, T]$, the integral with its integrand, the capped gap $\gamma$, set to 1 until a method first improves the common
 start, and the cold runs.
@@ -198,7 +198,7 @@ programs
 \res{e3.kbest.elapsed.median}~s (at most \res{e3.kbest.elapsed.max}~s), with all ranks certified on
 \res{e3.kbest.certified.pct}\% of them. The path of rank $r$ holds the portfolio of rank $r$ on every fold of the
 confirmatory period whose ranks are all certified (\res{e3.ff.mv.nfolds} folds on FF49, \res{e3.us.mv.nfolds} on US).
-H3a compares the path of rank 2 with the optimum by two one-sided tests~\cite{schuirmann1987comparison} and a
+H3a compares the path of rank 2 with the optimum by two one-sided tests~\citep{schuirmann1987comparison} and a
 two-sided test at $\alpha = 0.05$. For the mean--variance arm, the tests use % num-ok: significance level of the plan
 the difference in Sharpe ratios of the excess return before costs, with the margin $\pm\res{e3.ff.mv.margin.high}$,
 equivalent to a difference of 25~bp per year in the mean excess % num-ok: smallest effect of interest of the plan
@@ -206,15 +206,15 @@ return at the annual volatility of the optimum in the pilot period ($\sigma^{*} 
 paths use the same margin). For the minimum-variance arm, they use the log ratio of variances, with the margin set by
 the increase in variance that costs 25~bp of certainty equivalent % num-ok: smallest effect of interest of the plan
 per year at the risk aversion $\lambda_f$. The primary test is FF49-MV; FF49-GMV and US-MV are adjusted by Holm's
-procedure. Intervals come from the studentised circular block bootstrap of Ledoit and Wolf~\cite{ledoit2008robust},
+procedure. Intervals come from the studentised circular block bootstrap of \citet{ledoit2008robust},
 joint over all paths of a market and arm, with the block length calibrated by their algorithm on the pair of the
 optimum and rank 2. H3b is the slope of the out-of-sample difference on the logarithm of the mean in-sample dose
 over the ranks $\{2, 3, 5, 9, 17, 33\}$, with a 95\% percentile interval % num-ok: confidence level of the plan
 from the joint bootstrap (4999 resamples). H3c tests whether the losses of real solvers are explained by their
 in-sample gap and is descriptive when fewer than two solvers leave a material gap.
 
-\paragraph{Validation of the exact stack} Our exact representatives solved problem~(34) of Bertsimas and
-Cory-Wright~\cite{bertsimas2022scalable} on the OR-Library problems with $K \in \{5, 10, 20\}$, under the conditions of
+\paragraph{Validation of the exact stack} Our exact representatives solved problem~(34) of
+\citet{bertsimas2022scalable} on the OR-Library problems with $K \in \{5, 10, 20\}$, under the conditions of
 their Tables~3 and~4 (without and with a minimum return; time limits of 300 and 3600~s), with the default CPLEX
 stopping rule that they used (relative gap $10^{-4}$, absolute gap $10^{-6}$), one thread and three SCIP seeds. Per
 instance, we divide our median time by the best published time; the plan's rule restricts the conclusions of RQ2 to

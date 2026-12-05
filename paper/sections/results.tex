@@ -91,7 +91,7 @@ swap-SA, hotter$^{\S}$ & \res{e1.samp.swaphot.m1.within.pct} & \res{e1.pool.swap
 \end{table}
 
 The exploratory finding that tabu search beats simulated annealing at an equal budget (a recent audit reports the same
-direction~\cite{lozano2026where}) replicated on the held-out factor family (H1c confirmed, Holm-adjusted
+direction~\citep{lozano2026where}) replicated on the held-out factor family (H1c confirmed, Holm-adjusted
 $p = \res{e1.h1c.p.holm}$). H1c is tested on the non-trivial instances of C1--C3 at 10~s end to end with equal
 tuning: tabu search ended lower on \res{e2.h1c.tabubetter} of the \res{e2.h1c.n} instances, never higher
 (\res{e2.h1c.sabetter}), and tied on \res{e2.h1c.zero}. The outcome is narrower than its wording suggests
@@ -211,7 +211,7 @@ budget (target not reached). $^{\dagger}$Descriptive cell.}\label{tab:rq2-inst}
 \paragraph{Over the whole budget} Figure~\ref{fig:anytime} shows the race over time (descriptive). On the factor cells
 the median gap of the QUBO pipeline and of local search falls below the target within the first seconds, while the
 exact representative stays at the start gap for longer; on the S\&P cell the median gap of the pipeline stays above
-the target until the end of the budget. In the performance profiles of $\mathrm{PI}^{+}$~\cite{dolan2002benchmarking},
+the target until the end of the budget. In the performance profiles of $\mathrm{PI}^{+}$~\citep{dolan2002benchmarking},
 the QUBO pipeline has the smallest integral on \res{e2.profile.pi.c1.qubo.pct}\%, \res{e2.profile.pi.c2.qubo.pct}\%
 and \res{e2.profile.pi.c3.qubo.pct}\% of the instances of C1--C3, local search on \res{e2.profile.pi.c4.ls.pct}\% and
 \res{e2.profile.pi.c5.ls.pct}\% of C4 and C5, and the profile of local search is the first to reach one in every cell.
@@ -259,7 +259,7 @@ itself is ready earlier still on every instance, so with the start this advantag
 (\res{e2.tttb.ci.low}--\res{e2.tttb.ci.high}); re-censored at 10~s, the second establishes only the direction
 (\res{e2.tttb.budget10}, \res{e2.tttb.budget10.ci.low}--\res{e2.tttb.budget10.ci.high}).
 
-The time-to-target curves~\cite{aiex2006ttt} on three calibration instances with $N = 200$ (100 runs per method,
+The time-to-target curves~\citep{aiex2006ttt} on three calibration instances with $N = 200$ (100 runs per method,
 Figure~\ref{fig:ttt}, descriptive) illustrate the split. Local search reaches the target in every run on all three
 instances (medians \res{e2.curves.1014.ls.median}, \res{e2.curves.1043.ls.median} and
 \res{e2.curves.1049.ls.median}~s), and the exact representative in \res{e2.curves.1014.exact.pct}\%,
@@ -282,7 +282,7 @@ target remain in the denominator.}\label{fig:ttt}
 criterion, the median $\mathrm{PI}^{+}$ on the calibration instances. At $N = 200$ outer approximation won the 10~s
 screen (\res{e2.tune.n200.oa.screen} against \res{e2.tune.n200.scip.screen} for SCIP) but lost the 60~s recheck
 (\res{e2.tune.n200.oa.long} against \res{e2.tune.n200.scip.long}), so SCIP is the representative at $N = 100$ and 200
-and outer approximation at $N = 400$. On problem~(34) of Bertsimas and Cory-Wright~\cite{bertsimas2022scalable},
+and outer approximation at $N = 400$. On problem~(34) of \citet{bertsimas2022scalable},
 against the times in their Tables~3 and~4 (arXiv version~5; hereafter BCW-T3 and BCW-T4), SCIP needed a median of
 \res{e2.m11.t3.scip.median} times the best published time on BCW-T3 and \res{e2.m11.t4.scip.median} times on BCW-T4
 (Table~\ref{tab:m11}, Figure~\ref{fig:m11}); outer approximation needed \res{e2.m11.t3.oa.median} times on BCW-T3 and

@@ -30,23 +30,23 @@ equal-weight surrogate rises with the dispersion of volatilities, an oracle pool
 most of the loss, and the real samplers either miss the minimum of the surrogate (penalty annealing) or find it but
 return few distinct subsets per call (tabu search and swap-SA), so their pools recover less of the loss than the
 oracle pool (Table~\ref{tab:samplers-rq1}); a QAOA benchmark of the same problem likewise needed post-processing of
-its best samples to obtain feasible portfolios~\cite{kilic2026reproducible}. A pipeline that ranks subsets by the
+its best samples to obtain feasible portfolios~\citep{kilic2026reproducible}. A pipeline that ranks subsets by the
 surrogate inherits its ceiling unless its pool is diverse; local search ranks supports by the true objective at every
 step.
 
 These findings bear on how QUBO approaches to portfolio selection are usually evaluated. Positive results in the
 literature rest mostly on closed hybrid services and on weak or untuned classical
-baselines~\cite{mugel2022dynamic,lang2022strategic,kim2025quantum}, while strong classical solvers, where present,
-solve the portfolio problems considered~\cite{lozano2026where,stopfer2025quantum,chen2025benchmarking}. Our benchmark
+baselines~\citep{mugel2022dynamic,lang2022strategic,kim2025quantum}, while strong classical solvers, where present,
+solve the portfolio problems considered~\citep{lozano2026where,stopfer2025quantum,chen2025benchmarking}. Our benchmark
 differs from these studies in three respects: an anytime measure under equal budgets and one tuning protocol for all
-methods~\cite{barr1995designing,bucher2024towards}, a local search on the true objective as a classical baseline of
+methods~\citep{barr1995designing,bucher2024towards}, a local search on the true objective as a classical baseline of
 the same kind as the pipeline, and a screening of trivial instances. The common start was already within the target on
 most calibration instances, so without the screening the outcome ``equivalent'' could have been determined by the
 composition of the cells rather than by the methods.
 
 \subsection{What the exact baseline means for H2}\label{sec:disc-baseline}
 
-On the problems of Bertsimas and Cory-Wright~\cite{bertsimas2022scalable}, our open-source exact representative was more
+On the problems of \citet{bertsimas2022scalable}, our open-source exact representative was more
 than an order of magnitude slower than the best published methods, while outer approximation with an open-source master
 problem stayed within an order of magnitude on BCW-T3, and on the hardest instances of BCW-T4 SCIP was competitive
 (Section~\ref{sec:res-m11}). The validation measures the time to a certificate, whereas H2 measures the speed of
@@ -64,7 +64,7 @@ state that the pipeline outpaces the best exact methods. It also compares tuned 
 a swap-SA configuration of median rank would not have outpaced the best exact configuration, whereas every
 configuration of local search did (Section~\ref{sec:res-rq2}). Studies that include strong commercial solvers find
 that these solve their portfolio problems quickly, but those problems differ from ours (a binary surrogate, or no
-cardinality constraint)~\cite{lozano2026where,stopfer2025quantum}; whether H2 would hold against such solvers is not
+cardinality constraint)~\citep{lozano2026where,stopfer2025quantum}; whether H2 would hold against such solvers is not
 tested here.
 
 \subsection{Does optimisation accuracy matter out of sample?}\label{sec:disc-oos}
@@ -77,10 +77,10 @@ few basis points of certainty equivalent per year worse than the optimum, and on
 $K$ holds the weights nearly fixed, so the alternatives differ mainly in which assets they hold. The difference
 between the arms may reflect that the minimum-variance objective is the variance itself, whereas the mean--variance
 objective also contains the estimated means, whose error is known to dominate out of
-sample~\cite{michaud1989markowitz,kan2007optimal,demiguel2009optimal}; with the mean--variance outcome inconclusive,
-this is a hypothesis, not a finding. Gilli and Schumann found that beyond some point better solutions of a portfolio
-problem do not give better portfolios~\cite{gilli2011optimal,gilli2012heuristic}; constraints and sparsity act as
-regularisers~\cite{jagannathan2003risk,brodie2009sparse}. Our design adds certified optima, exactly enumerated
+sample~\citep{michaud1989markowitz,kan2007optimal,demiguel2009optimal}; with the mean--variance outcome inconclusive,
+this is a hypothesis, not a finding. \citet{gilli2011optimal,gilli2012heuristic} found that beyond some point better
+solutions of a portfolio problem do not give better portfolios; constraints and sparsity act as
+regularisers~\citep{jagannathan2003risk,brodie2009sparse}. Our design adds certified optima, exactly enumerated
 alternatives with measured doses, and pre-registered equivalence tests. It confirms equivalence for the
 minimum-variance arm and leaves the mean--variance arm open, as the pilot's power analysis anticipated. On FF49 the
 real solvers left almost no in-sample gap, so their own out-of-sample losses could not be calibrated against the curve.
@@ -155,7 +155,7 @@ was varied; the S\&P cell is descriptive because its pre-registered rule found n
 the exact solver was faster on the typical instance. The sizes reach $N = 400$, % num-ok: sizes of the design
 and RQ1 is limited to $N \le 24$. The exact solvers are open-source and run on one thread, so the conclusions of RQ2
 concern open-source exact methods; commercial and multi-threaded solvers were not tested. The hard instances of
-Frangioni and Gentile~\cite{frangioni2005perspective,frangioni2007sdp}, a standard test bed for perspective and
+\citet{frangioni2005perspective,frangioni2007sdp}, a standard test bed for perspective and
 outer-approximation methods, were not used: the plan provided for them in the validation of the exact stack only if
 their download was approved, which it was not, so the validation rests on the OR-Library problems, whose best
 published times are short. The samplers are classical; other QUBO samplers, such as parallel tempering or simulated

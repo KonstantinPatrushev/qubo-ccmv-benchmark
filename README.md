@@ -122,7 +122,7 @@ most 16 single-threaded jobs pinned to physical cores, as in the paper).
 ## Notes
 
 - The runs were made from the development repository; `manifest.json` records its commit (`git_sha`). This snapshot
-  is commit `228c432` of that repository. Its history is not public.
+  is commit `669dad7` of that repository. Its history is not public.
 - Some documentation (the analysis plan, comments in configurations) is in Russian.
 - The use of an AI coding assistant is described in the paper (Section 4.6 and the declaration).
 

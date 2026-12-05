@@ -68,3 +68,44 @@ def test_no_acronym_in_a_title_of_the_built_bibliography_is_left_to_the_case_cha
         top = re.sub(r"\{[^{}]*\}", " ", title)  # what the style can still change
         assert not re.findall(r"[^\W\d_]*[A-Z][^\W\d_]*[A-Z][^\W\d_]*", top), title
         assert "<i>" not in title, title
+
+
+def test_arxiv_preprints_are_marked_as_preprints_as_the_journal_asks():
+    # Elsevier: a preprint reference names the server or says "preprint" and gives the preprint DOI
+    entry = ("@misc{x, doi = {10.48550/ARXIV.2007.03488}, url = {https://arxiv.org/abs/2007.03488}, "
+             "title = {Benchmarking in Optimization}, publisher = {arXiv}, year = {2020} }")
+    out = refs.normalise(entry)
+    assert "howpublished = {arXiv preprint arXiv:2007.03488}" in out
+    assert "doi = {10.48550/ARXIV.2007.03488}" in out
+
+
+def test_journal_articles_are_not_marked_as_preprints():
+    entry = "@article{x, title={Optimal enough?}, DOI={10.1007/s10732-010-9138-y}, journal={J}, year={2011} }"
+    assert refs.normalise(entry) == entry
+
+
+def test_every_arxiv_entry_of_the_built_bibliography_says_it_is_a_preprint():
+    import re
+    for entry in re.split(r"\n(?=@)", refs.build()):
+        if re.search(r"doi\s*=\s*\{10\.48550/arxiv\.", entry, flags=re.I):
+            assert "howpublished = {arXiv preprint arXiv:" in entry, entry[:80]
+
+
+def test_the_manuscript_uses_the_author_year_style_of_the_journal():
+    # C&OR applies the Harvard style; with natbib's author-year mode a bare \cite is textual, so every citation says
+    # which form it takes: \citep (parenthetical) or \citet (the authors are part of the sentence)
+    import re
+    main = (ROOT / "paper" / "main.tex").read_text(encoding="utf-8")
+    assert re.search(r"\\documentclass\[[^\]]*\bauthoryear\b[^\]]*\]\{elsarticle\}", main)
+    assert "\\bibliographystyle{elsarticle-harv}" in main
+    for path in [ROOT / "paper" / "main.tex", *sorted((ROOT / "paper" / "sections").glob("*.tex"))]:
+        text = re.sub(r"(?<!\\)%[^\n]*", "", path.read_text(encoding="utf-8"))
+        assert not re.findall(r"\\cite\*?(?:\[[^\]]*\])*\{", text), path.name
+
+
+def test_acknowledgements_come_directly_before_the_references():
+    # Elsevier: the acknowledgements are a separate section directly before the reference list
+    import re
+    main = (ROOT / "paper" / "main.tex").read_text(encoding="utf-8")
+    tail = main[:main.index("\\bibliographystyle")]
+    assert re.findall(r"\\section\*\{([^}]*)\}", tail)[-1] == "Acknowledgements"
