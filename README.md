@@ -20,10 +20,9 @@ its own DOI).
 - `results/E1`, `results/E2`, `results/E3` — the outputs of the analyses that the paper reads.
 - `docs/ANALYSIS_PLAN.md` — the pre-registered analysis plan (frozen on 8 October 2026), with the dated deviation
   log in section 12 (in Russian); `docs/prereg/` — the frozen copy and its RFC 3161 timestamp (`.tsq`, `.tsr`).
-- `paper/` — the LaTeX sources; `paper/generated/` — numbers, tables, figures and the plain text of the highlights,
-  written by `scripts/paper_numbers.py`, `scripts/paper_tables.py`, `scripts/paper_figures.py` and
-  `scripts/paper_highlights.py`; `paper/refs.bib` is written by `scripts/paper_refs.py` from the bibliographies
-  `docs/lit/*.bib`, every entry checked by `tools/lit/verify_bib.py`.
+- `paper/` — the LaTeX sources; `paper/generated/` — numbers, tables and figures, written by
+  `scripts/paper_numbers.py`, `scripts/paper_tables.py` and `scripts/paper_figures.py`; `paper/refs.bib` is written by
+  `scripts/paper_refs.py` from the bibliographies `docs/lit/*.bib`, every entry checked by `tools/lit/verify_bib.py`.
 - `tests/` — unit tests (pytest).
 
 ## Environment
@@ -43,21 +42,35 @@ of jobs to cores) skip. Tests with time limits of the solvers can fail on a load
 takes about 7 minutes on a laptop. If an editable install of `cif` from another checkout is already in the environment,
 `import cif` may load that checkout: check `cif.__file__`, and run from the clone with `PYTHONPATH=src` if needed.
 
+## Quick check
+
+```bash
+python scripts/quick_check.py               # under two minutes on a laptop; needs no data sets
+```
+
+rebuilds the first non-trivial test instances of the synthetic cells from their seeds, runs the open-source exact
+method, the QUBO pipeline and local search on them with the tuned configurations and a budget of 10 s, and prints the
+gaps, the times to the target and the ratios next to the archived ones. Times depend on the machine, so only the pattern
+can agree; `--c1`, `--c2` and `--budget` give more instances and longer runs.
+
 ## The paper's numbers, tables and figures
 
 ```bash
 python scripts/paper_numbers.py --check     # paper/generated/numbers.tex is what the registered analyses give
 python scripts/paper_tables.py && python scripts/paper_figures.py   # git status stays clean: the same files
-python scripts/paper_highlights.py --check  # the highlights: three to five items of at most 85 characters
 cd paper && latexmk -pdf main.tex           # needs latexmk and BibTeX (TeX Live; on macOS /Library/TeX/texbin in PATH)
 ```
+
+The paper uses Springer's class `svjour3`, which is not redistributed here: put `svjour3.cls`, `svglov3.clo` and
+`spbasic.bst` into `paper/` first, from the zip file "Instructions for Authors" on the page
+<https://link.springer.com/journal/12532/submission-guidelines>.
 
 ## Re-running the analyses
 
 Unpack the raw rows first (`python scripts/unpack_runs.py`). The commands below re-run the analyses of the paper from
 the registered runs into `rerun/` (`--out` of `h1c` is a file, of the others a directory). Each takes seconds, the
-analysis of H1a about a minute. Independent re-runs from this archive (14 November 2026; 3 December 2026 for this
-release, on macOS arm64) gave the archived numbers of H2, H1c, the shares at other targets and the five analyses of
+analysis of H1a about a minute. Re-runs from this archive (14 November, 3 December and, for
+this release, 22 December 2026, on macOS arm64) gave the archived numbers of H2, H1c, the shares at other targets and the five analyses of
 22 November exactly, and those of H1a up to floating-point noise (relative differences up to about 1e-10 in the
 estimates of the mixed models, absolute differences below 1e-12 in quantities that are zero); the SHA-256 of the output
 files in `analysis_manifest.json` therefore differ: compare the values (`h2.json`, `h1c.json`, `h1a.json`, `a3_tau.json`
@@ -122,7 +135,7 @@ most 16 single-threaded jobs pinned to physical cores, as in the paper).
 ## Notes
 
 - The runs were made from the development repository; `manifest.json` records its commit (`git_sha`). This snapshot
-  is commit `669dad7` of that repository. Its history is not public.
+  is commit `016c475` of that repository. Its history is not public.
 - Some documentation (the analysis plan, comments in configurations) is in Russian.
 - The use of an AI coding assistant is described in the paper (Section 4.6 and the declaration).
 

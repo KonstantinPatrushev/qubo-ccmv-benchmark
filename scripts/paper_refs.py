@@ -102,7 +102,7 @@ def _protect_token(m: re.Match) -> str:
 
 
 def _case_protected(title: str) -> str:
-    """The title as the style needs it: elsarticle-harv sets titles in sentence case, so acronyms, CamelCase
+    """The title as the style needs it: spbasic sets titles in sentence case, so acronyms, CamelCase
     names, single capitals and proper nouns go in braces (braced groups are left as they are); Crossref's HTML italics
     become LaTeX (``1/<i>N</i>`` → ``1/{$N$}``), and line breaks inside the title become spaces."""
     title = re.sub(r"/\s*<i>", "/<i>", title)
@@ -130,8 +130,8 @@ def normalise(entry: str) -> str:
     """The copy as BibTeX needs it, metadata unchanged: protected case, HTML entities of Crossref decoded (``&amp;`` is
     LaTeX's alignment tab), the title protected from the sentence case of the style, accented author letters as LaTeX
     commands, Crossref's ``@inbook`` chapters as ``@incollection``, page ranges with ``--``, no ``month`` field
-    (``month=July`` is not a BibTeX macro; the style does not print months), and an arXiv entry without a venue marked
-    as a preprint (Elsevier: a preprint reference names its server or says "preprint" and gives the preprint DOI)."""
+    (``month=July`` is not a BibTeX macro; the style does not print months), no ``url`` that repeats the DOI, and an
+    arXiv entry without a venue marked as a preprint."""
     for old, new in PROTECT.items():
         entry = entry.replace(old, new)
     entry = entry.replace("&amp;", r"\&")
@@ -142,7 +142,14 @@ def normalise(entry: str) -> str:
         entry = re.sub(r"^@inbook\{", "@incollection{", entry, flags=re.I)
     entry = _map_field(entry, "pages", lambda v: v.replace("–", "--"))
     entry = re.sub(r",\s*month\s*=\s*(\{[^}]*\}|\w+)", "", entry)
-    return _mark_preprint(entry)
+    return _mark_preprint(_drop_doi_url(entry))
+
+
+def _drop_doi_url(entry: str) -> str:
+    """The style prints the DOI, so a ``url`` that only repeats it (doi.org, or arxiv.org next to a DOI) is dropped."""
+    if not re.search(r"\bdoi\s*=", entry, flags=re.I):
+        return entry
+    return re.sub(r",\s*url\s*=\s*\{https?://(?:(?:dx\.)?doi|arxiv)\.org/[^}]*\}", "", entry, flags=re.I)
 
 
 def _mark_preprint(entry: str) -> str:

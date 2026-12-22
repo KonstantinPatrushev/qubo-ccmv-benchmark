@@ -3,9 +3,9 @@
 % review; revised after the review r1 (missing entries of the log, entries recorded after the analysis marked); no
 % explicit list of corrections of the earlier study (authors' decision 2026-11-04).
 \appendix
+\renewcommand{\thesection}{Appendix~\Alph{section}} % \ref{app:...} prints "Appendix A"
 
 \section{Deviations from the pre-registered plan}\label{app:deviations}
-\setcounter{table}{0}
 
 Table~\ref{tab:deviations} lists the entries of the deviation log that bear on the results, in date order (October
 and November 2026). Each entry was recorded with its reason before the rows it affects were analysed, except those
@@ -14,7 +14,7 @@ results or correct a record without changing any estimate.
 
 % a longtable: the log does not fit on one page
 {\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.4\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}} % num-ok: column widths
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.095\textwidth}>{\raggedright\arraybackslash}p{0.375\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.165\textwidth}} % num-ok: column widths
 \caption{Deviations from the pre-registered plan.}\label{tab:deviations}\\
 \toprule
 Date & Change & Reason & Affects \\
@@ -102,12 +102,12 @@ to check the stability of the timings; recorded before the run & the same review
 \end{longtable}}
 
 \section{Relation to the earlier study}\label{app:prior}
-\setcounter{table}{0}
 
 Table~\ref{tab:prior} compares the present design with that of our earlier study of the same
-pipeline~\citep{avdoshin2026discrete}. The rows on the US universe and the out-of-sample evaluation describe the
-earlier study as it was computed, which differs from its published description. The results of the earlier study are
-not reused: where the present design answers one of its questions, the answer comes from the new runs.
+pipeline~\citep{avdoshin2026discrete}. The rows on
+the US universe and the out-of-sample evaluation describe the earlier study as it was computed, which differs from its
+published description. The results of the earlier study are not reused: where the present design answers one of its
+questions, the answer comes from the new runs.
 
 % a longtable, so that the table stays in this appendix and does not float behind the references
 {\footnotesize\setlength{\tabcolsep}{3pt}
@@ -149,7 +149,6 @@ constituents at the formation date, ranked by median dollar volume \\
 \end{longtable}}
 
 \section{Tuning spaces and selected configurations}\label{app:tuning}
-\setcounter{table}{0}
 
 Table~\ref{tab:tuning} lists the configurations selected by the pilot tuning for each method and size
 (Section~\ref{sec:tuning}). The pre-registered spaces were: for the exact class, SCIP with the big-M model or the
@@ -195,8 +194,6 @@ configurations against the best exact configuration (below 1: better than it).}\
 \end{table}
 
 \section{Additional results of RQ1 and RQ2}\label{app:rq2}
-\setcounter{table}{0}
-\setcounter{figure}{0}
 
 \subsection{Precision, multiplicity and the band}
 
@@ -348,7 +345,6 @@ with our 16 jobs, and the CPU time of every run was at least % num-ok: concurren
 \res{e2.stab.cpuwall.min.pct}\% of its wall time.
 
 \section{Additional results of RQ3}\label{app:rq3}
-\setcounter{table}{0}
 
 This appendix gives the context of H3a required by the plan (Table~\ref{tab:rq3-extra}), the sensitivities of the
 plan and the two descriptive operators (Section~\ref{sec:res-rq3}).

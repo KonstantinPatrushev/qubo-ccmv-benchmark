@@ -4,41 +4,75 @@
 
 \subsection{When does a QUBO pipeline pay off?}\label{sec:disc-when}
 
-The answer depends on the instance, the sampler and what a method starts from. With a cheap classical start ---
-the continuous relaxation rounded to its $K$ largest weights and refined --- most of our factor and OR-Library
-instances and a substantial share of the S\&P instances need no combinatorial search, and on the factor instances the
-remaining gaps are a few basis points of certainty equivalent per year (Section~\ref{sec:res-a3}): at a target ten
-times larger almost none of them would remain, so there the comparison of RQ2 concerns start gaps of about
-\res{e2.tau.bp.factor}--\res{e2.tau1e2.bp.factor}~bp. On the non-trivial instances, a pipeline with a
-cardinality-preserving sampler approached the optimum faster than the open-source exact solvers, whereas the pipelines
-with the penalty samplers of our tuning space did not (post hoc, Section~\ref{sec:res-rq2}); on the typical instance
-of the S\&P bootstrap, the only cell of RQ2 built from market data, the exact solver was faster (descriptive). Against
-a local search on the true objective, the pipeline was faster on the typical factor instance but failed to reach the
-target within the budget on a minority of them and on most of the S\&P instances; local search never failed and was
-faster on average (H2b: ``QUBO worse'', a size that rests on the OR-Library cell; without it only the direction is
-established). The pipeline therefore
-offers speed on many instances without reliability, whereas local search offers both on average.
+Table~\ref{tab:conditions} collects the conditions on which the answer depends in our tests.
 
-Nor do the results support a niche for a fast first portfolio. Without the common start the pipeline holds its first
-portfolio sooner than local search and the exact methods, which reverses the order of H2b (Table~\ref{tab:exact}), but
-the common start itself is ready earlier on every instance, and the pipeline's first portfolio is at least as good as
-the start on most, but not all, instances. For the CCMV problem, where the continuous relaxation is always available
-and cheap, a QUBO pipeline did not deliver a portfolio sooner than the classical start.
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Conditions under which the QUBO pipeline performs well or poorly. The pipeline uses swap-SA unless another
+sampler is named; $R$ and $R_b$ compare its primal integral with that of the open-source exact class and of local search
+(below 1 the pipeline is better). Only the rows marked confirmatory test a hypothesis of the frozen
+plan.}\label{tab:conditions}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}} % num-ok: column widths
+\toprule
+Condition & What the tests show & Status \\
+\midrule
+Quality of the common start & It is already within the target, so that no search can improve on it materially, on
+\res{e2.a3.factor.min.pct}--\res{e2.a3.factor.max.pct}\% of the factor instances, \res{e2.a3.c5.pct}\% of the binding
+OR-Library points and \res{e2.a3.c4.pct}\% of the S\&P instances (Section~\ref{sec:res-a3}) & plan estimate \\\addlinespace[2pt]
+Sampler & A sampler that preserves the cardinality is faster than the open-source exact class ($R = \res{e2.h2}$);
+penalty samplers are slower ($R = \res{e2.sa.h2}$ for annealing, \res{e2.tabu.h2} for tabu search) & confirmatory; penalty
+samplers post hoc \\\addlinespace[2pt]
+Tuning of the sampler & The configuration of median rank has \res{e2.tunesens.swap.median.vsexact.n100},
+\res{e2.tunesens.swap.median.vsexact.n200} and \res{e2.tunesens.swap.median.vsexact.n400} times the criterion of the best
+exact configuration at $N = 100$, 200 and 400; every configuration of local search beats it % num-ok: sizes of the design
+& exploratory \\\addlinespace[2pt]
+Instance family & Synthetic factor cells: faster than local search on the typical instance (median $R_b$
+\res{e2.inst.c1.rb.median}, \res{e2.inst.c2.rb.median} and \res{e2.inst.c3.rb.median}). Market-based cells: slower than
+local search (median $R_b$ \res{e2.inst.c5.rb.median} on OR-Library, \res{e2.inst.c4.rb.median} on S\&P); against the exact
+class faster on OR-Library (median $R$ \res{e2.inst.c5.r.median}) but slower on S\&P (\res{e2.inst.c4.r.median}) & descriptive \\\addlinespace[2pt]
+Need for reliability & In the median over its seeds, the pipeline misses the target within the budget on
+\res{e2.censor.c1.qubo}, \res{e2.censor.c2.qubo} and \res{e2.censor.c3.qubo} of 40 instances in C1--C3, % num-ok: cap of the plan
+\res{e2.censor.c5.qubo} of \res{e2.censor.c5.n} OR-Library points and \res{e2.censor.c4.qubo} of \res{e2.censor.c4.n} S\&P
+instances; local search misses it on none & descriptive \\\addlinespace[2pt]
+Dispersion of volatilities & A higher dispersion raises the error of the surrogate: its best subset misses the target on
+\res{e1.eform.m1.h045.pct}\% of the small instances instead of \res{e1.eform.m1.h015.pct}\% & confirmatory (H1a) \\\addlinespace[2pt]
+Diversity of the pool & The 50 best subsets of the surrogate leave \res{e1.eform.m50.all.nexceed} of
+\res{e1.pipe.ninstances} small instances above the target; one call of a real sampler leaves
+\res{e1.pipe.tabu.m200.nabove} (tabu search), \res{e1.pipe.swap.m200.nabove} (swap-SA) or \res{e1.pipe.sa.m200.nabove}
+(annealing); a hotter swap-SA with a larger pool leaves \res{e1.pipe.swaphot.m200.nabove} & plan estimate;
+hotter swap-SA exploratory \\\addlinespace[2pt]
+No common start & The pipeline holds a first portfolio sooner than local search and leads it ($R_b = \res{e2.h2b.own}$),
+but the common start itself is ready earlier on every instance & sensitivity; post hoc \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The start decides first whether there is anything to compare. With the continuous relaxation rounded to its $K$ largest
+weights and refined, most of our factor and OR-Library instances and a substantial share of the S\&P instances need no
+combinatorial search. On the factor instances the remaining gaps are a few basis points of certainty equivalent per
+year: at a target ten times larger almost none of them would remain, so there the comparison of RQ2 concerns start gaps
+of about \res{e2.tau.bp.factor}--\res{e2.tau1e2.bp.factor}~bp. Nor do the results support a niche for a fast first
+portfolio, since the continuous relaxation is always available and cheap for the CCMV problem: the pipeline's first
+portfolio comes later than the common start on every instance and is at least as good as it on most, but not all,
+instances.
+
+On the instances that remain, the pipeline offers speed on many of them without reliability, whereas local search offers
+both on average. The pipeline's lead over the exact class belongs to the cardinality-preserving sampler and to its
+tuning. Its lead over local search on the typical factor instance does not carry over to the cells built from market
+data. The pooled estimates weight three synthetic cells and one market-based cell equally, so they describe this design,
+not a population of market instances; the size of H2b rests on the OR-Library cell, and without it only the direction is
+established.
 
 The results of RQ1 suggest a mechanism, which we did not test at the sizes of RQ2. At $N \le 24$ the ceiling of the
 equal-weight surrogate rises with the dispersion of volatilities, an oracle pool of the best surrogate subsets recovers
 most of the loss, and the real samplers either miss the minimum of the surrogate (penalty annealing) or find it but
-return few distinct subsets per call (tabu search and swap-SA), so their pools recover less of the loss than the
-oracle pool (Table~\ref{tab:samplers-rq1}); a QAOA benchmark of the same problem likewise needed post-processing of
-its best samples to obtain feasible portfolios~\citep{kilic2026reproducible}. A pipeline that ranks subsets by the
-surrogate inherits its ceiling unless its pool is diverse; local search ranks supports by the true objective at every
-step.
+return few distinct subsets per call (tabu search and swap-SA); a QAOA benchmark of the same problem likewise needed
+post-processing of its best samples to obtain feasible portfolios~\citep{kilic2026reproducible}. A pipeline that ranks
+subsets by the surrogate inherits its ceiling unless its pool is diverse; local search ranks supports by the true
+objective at every step.
 
-These findings bear on how QUBO approaches to portfolio selection are usually evaluated. Positive results in the
-literature rest mostly on closed hybrid services and on weak or untuned classical
-baselines~\citep{mugel2022dynamic,lang2022strategic,kim2025quantum}, while strong classical solvers, where present,
-solve the portfolio problems considered~\citep{lozano2026where,stopfer2025quantum,chen2025benchmarking}. Our benchmark
-differs from these studies in three respects: an anytime measure under equal budgets and one tuning protocol for all
+These findings bear on how QUBO approaches to portfolio selection are usually evaluated. Our tests differ from most
+published comparisons in three respects: an anytime measure under equal budgets and one tuning protocol for all
 methods~\citep{barr1995designing,bucher2024towards}, a local search on the true objective as a classical baseline of
 the same kind as the pipeline, and a screening of trivial instances. The common start was already within the target on
 most calibration instances, so without the screening the outcome ``equivalent'' could have been determined by the
@@ -151,8 +185,10 @@ better than the exact minimiser of the surrogate.
 
 \paragraph{External validity} The confirmatory cells C1--C3 are synthetic, and their share of trivial instances depends
 on the design ($K$ half the support of the continuous optimum, $\lambda = 5$, $\tau = 10^{-3}$), of which only $\tau$
-was varied; the S\&P cell is descriptive because its pre-registered rule found no admissible risk aversion, and there
-the exact solver was faster on the typical instance. The sizes reach $N = 400$, % num-ok: sizes of the design
+was varied. Between them and the cells built from market data, the order of the pipeline and local search on the typical
+instance reverses (Table~\ref{tab:conditions}), so the pooled estimates should not be carried over to market instances.
+The S\&P cell is descriptive because its pre-registered rule found no admissible risk aversion, and there the exact
+solver was faster on the typical instance. The sizes reach $N = 400$, % num-ok: sizes of the design
 and RQ1 is limited to $N \le 24$. The exact solvers are open-source and run on one thread, so the conclusions of RQ2
 concern open-source exact methods; commercial and multi-threaded solvers were not tested. The hard instances of
 \citet{frangioni2005perspective,frangioni2007sdp}, a standard test bed for perspective and

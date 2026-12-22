@@ -39,7 +39,7 @@ def test_a_citation_outside_the_verified_bibliographies_stops_the_script(monkeyp
 
 
 def test_titles_keep_acronyms_and_proper_nouns_under_the_sentence_case_of_the_style():
-    # elsarticle-num lowers every title to sentence case: acronyms, CamelCase names and proper nouns need braces
+    # the style lowers every title to sentence case: acronyms, CamelCase names and proper nouns need braces
     entry = ("@article{x, title={A computational comparison: SOCP vs. cutting planes in PySCIPOpt for Sparse Markowitz "
              "portfolios with QUBO-QAOA and Cardinality-Constrained Mean-Variance models, part I}, year={2009} }")
     out = refs.normalise(entry)
@@ -91,21 +91,34 @@ def test_every_arxiv_entry_of_the_built_bibliography_says_it_is_a_preprint():
             assert "howpublished = {arXiv preprint arXiv:" in entry, entry[:80]
 
 
-def test_the_manuscript_uses_the_author_year_style_of_the_journal():
-    # C&OR applies the Harvard style; with natbib's author-year mode a bare \cite is textual, so every citation says
-    # which form it takes: \citep (parenthetical) or \citet (the authors are part of the sentence)
+def test_the_manuscript_uses_the_numbered_style_of_the_journal():
+    # Mathematical Programming Computation: numbers in square brackets, class svjour3 with the option smallextended; a
+    # citation still says which form it takes: \citep ([5]) or \citet (the authors are part of the sentence)
     import re
     main = (ROOT / "paper" / "main.tex").read_text(encoding="utf-8")
-    assert re.search(r"\\documentclass\[[^\]]*\bauthoryear\b[^\]]*\]\{elsarticle\}", main)
-    assert "\\bibliographystyle{elsarticle-harv}" in main
+    assert "\\documentclass[smallextended]{svjour3}" in main
+    assert re.search(r"\\usepackage\[numbers[^\]]*\]\{natbib\}", main)
+    assert "\\bibliographystyle{spbasic}" in main
     for path in [ROOT / "paper" / "main.tex", *sorted((ROOT / "paper" / "sections").glob("*.tex"))]:
         text = re.sub(r"(?<!\\)%[^\n]*", "", path.read_text(encoding="utf-8"))
         assert not re.findall(r"\\cite\*?(?:\[[^\]]*\])*\{", text), path.name
 
 
-def test_acknowledgements_come_directly_before_the_references():
-    # Elsevier: the acknowledgements are a separate section directly before the reference list
-    import re
+def test_the_statements_and_declarations_come_after_the_references():
+    # the journal returns submissions without the statements on funding and competing interests, under this heading and
+    # after the reference list
     main = (ROOT / "paper" / "main.tex").read_text(encoding="utf-8")
-    tail = main[:main.index("\\bibliographystyle")]
-    assert re.findall(r"\\section\*\{([^}]*)\}", tail)[-1] == "Acknowledgements"
+    after = main[main.index("\\bibliography{refs}"):]
+    assert "\\section*{Statements and Declarations}" in after
+    for statement in ("Funding", "Competing interests", "Author contributions", "Data and code availability"):
+        assert f"\\paragraph{{{statement}}}" in after, statement
+
+
+def test_a_url_that_repeats_the_doi_is_dropped_and_another_one_is_kept():
+    doi = "@article{x, title={Name}, url={http://dx.doi.org/10.1000/1}, DOI={10.1000/1}, year={2020} }"
+    assert refs.normalise(doi) == "@article{x, title={Name}, DOI={10.1000/1}, year={2020} }"
+    arxiv = "@article{x, title={T}, journal={J}, url={https://arxiv.org/abs/2601.1}, DOI={10.48550/ARXIV.2601.1}, year={2026} }"
+    assert "url" not in refs.normalise(arxiv)
+    page = "@article{x, title={T}, url={https://ispranproceedings.elpub.ru/1}, DOI={10.15514/1}, year={2026} }"
+    assert "url={https://ispranproceedings.elpub.ru/1}" in refs.normalise(page)
+    assert "url" in refs.normalise("@misc{x, title={T}, url={https://arxiv.org/abs/2601.1}, year={2026} }")  # no DOI
