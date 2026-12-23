@@ -91,27 +91,44 @@ def test_every_arxiv_entry_of_the_built_bibliography_says_it_is_a_preprint():
             assert "howpublished = {arXiv preprint arXiv:" in entry, entry[:80]
 
 
-def test_the_manuscript_uses_the_numbered_style_of_the_journal():
-    # Mathematical Programming Computation: numbers in square brackets, class svjour3 with the option smallextended; a
-    # citation still says which form it takes: \citep ([5]) or \citet (the authors are part of the sentence)
+def test_the_manuscript_uses_the_author_year_style_of_the_journal():
+    # Journal of Heuristics: name and year in parentheses, "(Thompson 1990)", the list in alphabetical order; Springer's
+    # class svjour3; every citation says which form it takes: \citep or \citet (the authors are part of the sentence)
     import re
     main = (ROOT / "paper" / "main.tex").read_text(encoding="utf-8")
     assert "\\documentclass[smallextended]{svjour3}" in main
-    assert re.search(r"\\usepackage\[numbers[^\]]*\]\{natbib\}", main)
+    assert "\\journalname{Journal of Heuristics}" in main
+    assert re.search(r"\\usepackage(?:\[sort\])?\{natbib\}", main)
+    assert "\\bibpunct{(}{)}{;}{a}{}{,}" in main  # no comma between the name and the year
     assert "\\bibliographystyle{spbasic}" in main
     for path in [ROOT / "paper" / "main.tex", *sorted((ROOT / "paper" / "sections").glob("*.tex"))]:
         text = re.sub(r"(?<!\\)%[^\n]*", "", path.read_text(encoding="utf-8"))
         assert not re.findall(r"\\cite\*?(?:\[[^\]]*\])*\{", text), path.name
 
 
-def test_the_statements_and_declarations_come_after_the_references():
-    # the journal returns submissions without the statements on funding and competing interests, under this heading and
-    # after the reference list
+def test_the_statements_and_declarations_come_before_the_references():
+    # Journal of Heuristics: "in a 'Declarations' section before the reference list"
     main = (ROOT / "paper" / "main.tex").read_text(encoding="utf-8")
-    after = main[main.index("\\bibliography{refs}"):]
-    assert "\\section*{Statements and Declarations}" in after
+    before = main[:main.index("\\bibliographystyle{")]
+    statements = before[before.index("\\section*{Statements and Declarations}"):]
     for statement in ("Funding", "Competing interests", "Author contributions", "Data and code availability"):
-        assert f"\\paragraph{{{statement}}}" in after, statement
+        assert f"\\paragraph{{{statement}}}" in statements, statement
+
+
+def test_no_caption_ends_with_punctuation():
+    # Journal of Heuristics: no punctuation "at the end of the caption" (stated for figures, kept the same for tables)
+    import re
+    for path in sorted((ROOT / "paper" / "sections").glob("*.tex")):
+        text = re.sub(r"(?<!\\)%[^\n]*\n\s*", " ", path.read_text(encoding="utf-8"))
+        assert not re.findall(r"[^\n]{0,60}\.\}\s*\\label\{(?:fig|tab):[^}]*\}", text), path.name
+
+
+def test_a_footnote_never_holds_a_citation():
+    # Journal of Heuristics: footnotes "should not consist solely of a reference citation" and never give bibliographic details
+    import re
+    for path in [ROOT / "paper" / "main.tex", *sorted((ROOT / "paper" / "sections").glob("*.tex"))]:
+        text = path.read_text(encoding="utf-8")
+        assert not re.findall(r"\\footnote\{[^}]*\\cite", text), path.name
 
 
 def test_a_url_that_repeats_the_doi_is_dropped_and_another_one_is_kept():

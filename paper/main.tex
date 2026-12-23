@@ -1,8 +1,9 @@
-% main.tex — manuscript for Mathematical Programming Computation (Springer; class svjour3, option smallextended, and
-% spbasic.bst from the journal's author package, media.springer.com, 468198_LaTeX_DL_468198_240419.zip, read 2026-12-22).
-% Rules of the journal used here: numbered references, abstract of 150 to 250 words without undefined abbreviations, 4 to
-% 6 keywords, MSC codes, one PDF with the figures embedded, page size and margins of the class, tables and figures of the
-% appendices numbered on from the text, "Statements and Declarations" after the references, the software by its URL.
+% main.tex — manuscript for the Journal of Heuristics (Springer; class svjour3, option smallextended, and spbasic.bst from
+% Springer's author package, media.springer.com, 468198_LaTeX_DL_468198_240419.zip, read 2026-12-22).
+% Rules of the journal used here (read 2026-12-23): citations by name and year without a comma, an alphabetical list with
+% full DOI links, abstract of 150 to 250 words without undefined abbreviations, 4 to 6 keywords, captions without final
+% punctuation, tables and figures of the appendices numbered on from the text, "Statements and Declarations" before the
+% references; acknowledgements and contributions also on the separate title page (scripts/make_submission_docs.py).
 % Numbers only through \res{<key>} (generated/numbers.tex, scripts/paper_numbers.py); claims — paper/CLAIMS.md;
 % references — refs.bib, verified by tools/lit/verify_bib.py. Build: latexmk -pdf main.tex (from paper/).
 \RequirePackage{fix-cm}
@@ -17,14 +18,16 @@
 \usepackage{longtable}
 \usepackage[section]{placeins} % floats stay in the section that cites them (no table after the references)
 \usepackage{xcolor}
-\usepackage[numbers,sort&compress]{natbib}
+\usepackage[sort]{natbib}
+\bibpunct{(}{)}{;}{a}{}{,} % (Thompson 1990; Becker and Seligman 1996)
 \usepackage[hidelinks]{hyperref}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \input{cif-macros}
 \setlength{\emergencystretch}{3em} % num-ok: typesetting length; an extra pass only where a line would overflow
 
-\journalname{Mathematical Programming Computation}
+\journalname{Journal of Heuristics}
+\newcommand{\doi}[1]{{\urlstyle{same}\url{https://doi.org/#1}}} % the journal asks for full DOI links
 
 % the captions of longtable in the style of the class (bold label, no colon, over the full width)
 \setlength{\LTcapwidth}{\textwidth}
@@ -56,8 +59,8 @@ a pre-registered anytime benchmark}
 \begin{abstract}
 Pipelines that sample subsets of assets from a quadratic unconstrained binary optimisation (QUBO) surrogate and compute
 the weights by convex optimisation are common heuristics for cardinality-constrained mean--variance portfolios. We
-report pre-registered comparative tests that ask under which conditions such a pipeline performs well or poorly, and
-why. Tuned QUBO pipelines, open-source exact solvers and local search on the true objective start from the same refined
+report pre-registered, controlled experiments that ask when such a pipeline performs well or poorly, and which of its
+components explain it. Tuned QUBO pipelines, open-source exact solvers and local search on the true objective start from the same refined
 relaxation, with equal budgets and one tuning protocol. On
 \res{e2.a3.factor.min.pct}--\res{e2.a3.factor.max.pct}\% of synthetic factor instances the start already met the target.
 On the remaining instances, a tuned pipeline whose sampler preserves the cardinality approached the optimum faster than
@@ -93,9 +96,6 @@ earlier study on which this work builds~\citep{avdoshin2026discrete}.
 
 \input{sections/appendix}
 
-\bibliographystyle{spbasic}
-\bibliography{refs}
-
 \section*{Statements and Declarations}
 
 \paragraph{Funding} The authors declare that no funds, grants, or other support were received during the preparation of
@@ -122,5 +122,8 @@ S\&P 500'', \url{https://en.wikipedia.org/w/index.php?oldid=1376064088}: the rev
 2026.}, and prices and volumes were downloaded from Yahoo Finance\footnote{\url{https://finance.yahoo.com}, through
 the Python package yfinance 1.2.2 (accessed 4--8 October 2026).}; these data are not redistributed, but the archive
 contains the code that downloads and builds them and the hashes of the files used.
+
+\bibliographystyle{spbasic}
+\bibliography{refs}
 
 \end{document}

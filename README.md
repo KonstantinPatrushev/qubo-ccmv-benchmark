@@ -69,8 +69,8 @@ The paper uses Springer's class `svjour3`, which is not redistributed here: put 
 
 Unpack the raw rows first (`python scripts/unpack_runs.py`). The commands below re-run the analyses of the paper from
 the registered runs into `rerun/` (`--out` of `h1c` is a file, of the others a directory). Each takes seconds, the
-analysis of H1a about a minute. Re-runs from this archive (14 November, 3 December and, for
-this release, 22 December 2026, on macOS arm64) gave the archived numbers of H2, H1c, the shares at other targets and the five analyses of
+analysis of H1a about a minute. Re-runs from this archive (14 November, 3 and 22 December
+and, for this release, 23 December 2026, on macOS arm64) gave the archived numbers of H2, H1c, the shares at other targets and the five analyses of
 22 November exactly, and those of H1a up to floating-point noise (relative differences up to about 1e-10 in the
 estimates of the mixed models, absolute differences below 1e-12 in quantities that are zero); the SHA-256 of the output
 files in `analysis_manifest.json` therefore differ: compare the values (`h2.json`, `h1c.json`, `h1a.json`, `a3_tau.json`
@@ -135,7 +135,7 @@ most 16 single-threaded jobs pinned to physical cores, as in the paper).
 ## Notes
 
 - The runs were made from the development repository; `manifest.json` records its commit (`git_sha`). This snapshot
-  is commit `016c475` of that repository. Its history is not public.
+  is commit `731afed` of that repository. Its history is not public.
 - Some documentation (the analysis plan, comments in configurations) is in Russian.
 - The use of an AI coding assistant is described in the paper (Section 4.6 and the declaration).
 

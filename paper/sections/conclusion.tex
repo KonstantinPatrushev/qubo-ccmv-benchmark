@@ -1,6 +1,6 @@
 % sections/conclusion.tex — numbers only through \res{}; every claim has a row in paper/CLAIMS.md.
-% Plan of sections approved 2026-10-18; revised after the review r1; reordered 2026-12-22 for Mathematical Programming
-% Computation (conditions, causes, relevance), statements unchanged.
+% Plan of sections approved 2026-10-18; revised after the review r1; reordered 2026-12-22 (conditions, causes,
+% relevance), statements unchanged; 2026-12-23: one sentence for designers of such heuristics (exploratory).
 \section{Conclusion}\label{sec:conclusion}
 
 We compared QUBO-based heuristics with open-source exact solvers and local search on the true objective for the
@@ -24,7 +24,9 @@ open-source solvers only, although it held under the two alternative open-source
 The causes lie in the surrogate and in the pool. At $N \le 24$, the equal-weight binary surrogate limits a QUBO pipeline
 more when the assets' volatilities and betas are more dispersed; an oracle pool of its best subsets removes most of this
 limit, but the real samplers do not deliver such a pool: tabu search and swap-SA return few distinct subsets per call,
-and penalty annealing misses the best subsets of the surrogate. In the frozen tuning space, tabu search improved the
+and penalty annealing misses the best subsets of the surrogate. At equal sampler work, and
+not counting the refinement of its larger pool, a hotter swap-SA that returned more distinct subsets left fewer instances
+above the target (exploratory), which suggests designing such samplers for a diverse pool and not only for low energy. In the frozen tuning space, tabu search improved the
 common start where single-flip simulated annealing could not (RQ1).
 
 Out of sample, in a regime of nearly fixed weights, the best non-optimal support, a few basis points worse in sample,

@@ -13,7 +13,7 @@ $\tau = 10^{-3}$. Table~\ref{tab:summary} summarises the answers to the three qu
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Summary of the results. Status: confirmatory (a hypothesis of the frozen plan), or an estimate or a
 validation prescribed by the plan. Intervals: 95\% for H2 and H2b, % num-ok: confidence level of the plan
-\res{e3.h3a.level.pct}\% for H3a (two one-sided tests).}\label{tab:summary}
+\res{e3.h3a.level.pct}\% for H3a (two one-sided tests)}\label{tab:summary}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}} % num-ok: column widths
 \toprule
 Question & Status & Estimate & Outcome \\
@@ -76,7 +76,7 @@ refinement of its larger pool, pool diversity mattered more to the pipeline than
 share of instances on which the sampler finds the best subset of the surrogate within $\tau$, the median number of
 distinct subsets per call, and the instances on which the pipeline (refining the pool, at most 200 subsets) stays
 above the target. The oracle pool of the 50 best subsets leaves \res{e1.eform.m50.all.nexceed}.
-$^{\S}$Exploratory.}\label{tab:samplers-rq1}
+$^{\S}$Exploratory}\label{tab:samplers-rq1}
 \begin{tabular}{lrrr}
 \toprule
 Sampler & best subset (\%) & distinct subsets & above target \\
@@ -133,7 +133,7 @@ a median of \res{e2.a3.c1.tcert.median}~s in C1 and \res{e2.a3.c3.tcert.median}~
 \caption{Share of trivial test instances by cell (the common start already within the target, $\hat g \le 10^{-3}$)
 among the instances the screening decided. Wilson \res{e2.a3.level.pct}\% intervals and counts; C4 and D1 (dense
 covariance) are descriptive, and the dense instances the screening left undetermined are counted separately (the
-plan's estimate keeps them in the denominator; in D1 both shares are zero).}\label{fig:a3}
+plan's estimate keeps them in the denominator; in D1 both shares are zero)}\label{fig:a3}
 \end{figure}
 
 \subsection{RQ2: anytime comparison on the non-trivial instances}\label{sec:res-rq2}
@@ -196,7 +196,7 @@ simultaneous 99\% over the four pooled cells; % num-ok: family level of the plan
 for C5, the range of the three port means); $n$: non-trivial instances (clusters). Pooled rows: \res{e2.level.pct}\%
 intervals; the last three (post hoc) replace the exact representative by SCIP with aggressive primal heuristics, by
 outer approximation in every cell, or by the best of the three on each instance. $^{\dagger}$Descriptive cell, not
-pooled.}\label{tab:rq2}
+pooled}\label{tab:rq2}
 \input{generated/tables/tab_rq2.tex}
 \end{table}
 
@@ -204,7 +204,7 @@ pooled.}\label{tab:rq2}
 \centering\small\setlength{\tabcolsep}{3.5pt}
 \caption{RQ2 across instances (descriptive, post hoc): medians of $R$ and $R_b$, shares of instances with ratios
 below 1, the largest $R_b$, and the instances on which a method's median time to the target lies beyond the 60~s
-budget (target not reached). $^{\dagger}$Descriptive cell.}\label{tab:rq2-inst}
+budget (target not reached). $^{\dagger}$Descriptive cell}\label{tab:rq2-inst}
 \input{generated/tables/tab_rq2_inst.tex}
 \end{table}
 
@@ -229,7 +229,7 @@ $\tau$, against time from the start of the run (log scale): median over the inst
 with the interquartile range shaded and the target dotted; before the common start is built, the gap of the start.
 Bottom: performance profiles of $\mathrm{PI}^{+}$, the share of instances on which a method's integral is within a
 given ratio of the smallest of the three. In C3 the exact representative is outer approximation, elsewhere
-SCIP.}\label{fig:anytime}
+SCIP}\label{fig:anytime}
 \end{figure}
 
 \paragraph{Tuning} The advantage of H2 depends on the sampler's tuning (exploratory, Table~\ref{tab:tuning-spread}).
@@ -275,7 +275,7 @@ Table~\ref{tab:rq2-inst} come from the test instances.
 \includegraphics[width=\textwidth]{generated/figures/fig_ttt_curves.pdf}
 \caption{Time-to-target curves ($\hat g \le 10^{-3}$) of the three representatives on three calibration instances with
 $N = 200$: share of the 100 runs at the target against time from the start of the run (log scale). Runs that miss the
-target remain in the denominator.}\label{fig:ttt}
+target remain in the denominator}\label{fig:ttt}
 \end{figure}
 
 \paragraph{The exact baseline}\label{sec:res-m11} The representative of the exact class was chosen by the tuning
@@ -302,7 +302,7 @@ $R = \res{e2.exactsens.scipaggr.h2}$, \res{e2.exactsens.oa.h2} and \res{e2.exact
 \caption{Validation of the exact stack against Tables~3 ($\kappa = 1$, limit 300~s) and~4 ($\kappa = 0$ with a
 minimum return, limit 3600~s) of Bertsimas and Cory-Wright (BCW-T3, BCW-T4): the median ratio, over the 15 instances
 of each table, of our time to the best published time (SCIP gives the verdict; outer approximation and the better of
-our two methods for reference), the median times, and the instances solved within the limit.}\label{tab:m11}
+our two methods for reference), the median times, and the instances solved within the limit}\label{tab:m11}
 \input{generated/tables/tab_m11.tex}
 \end{table}
 
@@ -353,7 +353,7 @@ difference of Sharpe ratios before costs (MV) or the log variance ratio (GMV); T
 intervals against the plan's equivalence margins ($\pm\res{e3.ff.mv.margin.high}$ for MV,
 $[\res{e3.ff.gmv.margin.low}, \res{e3.ff.gmv.margin.high}]$ for GMV), and $p_2$ of the two-sided test in the plan's
 table of outcomes. $^{*}$Holm-adjusted, each kind of $p$-value separately. $^{\ddagger}$Without the days with
-irregular adjustments (sensitivity).}\label{tab:rq3}
+irregular adjustments (sensitivity)}\label{tab:rq3}
 \input{generated/tables/tab_rq3.tex}
 \end{table}
 
@@ -363,5 +363,5 @@ irregular adjustments (sensitivity).}\label{tab:rq3}
 \includegraphics[width=\textwidth]{generated/figures/fig_rq3_dose.pdf}
 \caption{FF49: the out-of-sample difference between the path that holds the support of rank $r$ and the optimum,
 against the path's mean in-sample dose, with pointwise \res{e3.h3b.level.pct}\% intervals, the fitted H3b line and the
-equivalence margin (grey).}\label{fig:dose}
+equivalence margin (grey)}\label{fig:dose}
 \end{figure}

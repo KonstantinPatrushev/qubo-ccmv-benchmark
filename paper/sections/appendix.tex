@@ -15,7 +15,7 @@ results or correct a record without changing any estimate.
 % a longtable: the log does not fit on one page
 {\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.095\textwidth}>{\raggedright\arraybackslash}p{0.375\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.165\textwidth}} % num-ok: column widths
-\caption{Deviations from the pre-registered plan.}\label{tab:deviations}\\
+\caption{Deviations from the pre-registered plan}\label{tab:deviations}\\
 \toprule
 Date & Change & Reason & Affects \\
 \midrule
@@ -112,7 +112,7 @@ questions, the answer comes from the new runs.
 % a longtable, so that the table stays in this appendix and does not float behind the references
 {\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}} % num-ok: column widths
-\caption{The earlier study and this paper.}\label{tab:prior}\\
+\caption{The earlier study and this paper}\label{tab:prior}\\
 \toprule
 Aspect & Earlier study & This paper \\
 \midrule
@@ -166,7 +166,7 @@ simulated annealing. For H1c, tabu search and simulated annealing were tuned sep
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Configurations selected by the pilot tuning (configs/E2/pilot/tuned.json): reads and restarts per batch,
 sweeps, the inverse-temperature range ($\beta$), the penalty multiplier and $m_b$, the subsets refined per
-batch.}\label{tab:tuning}
+batch}\label{tab:tuning}
 \input{generated/tables/tab_tuning.tex}
 \end{table}
 
@@ -189,7 +189,7 @@ per size, not a test.
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
 \caption{Spread of the tuning criterion (exploratory; calibration instances, 10~s): the criterion of the configuration
 of median rank and of the worst one over that of the winner of each class, and the swap-SA and local-search
-configurations against the best exact configuration (below 1: better than it).}\label{tab:tuning-spread}
+configurations against the best exact configuration (below 1: better than it)}\label{tab:tuning-spread}
 \input{generated/tables/tab_tuning_spread.tex}
 \end{table}
 
@@ -210,7 +210,7 @@ cell of 40 resolves (two-sided test at 5\%, power 80\%), and the size % num-ok: 
 given by the plan's sample-size rule without its cap (SD from the calibration instances).
 Pooled rows: the 95\% interval of the plan, the 97.5\% interval of a Bonferroni % num-ok: levels of the intervals
 correction over the two estimates, and the largest factor of the band for which the outcome holds.
-$^{\dagger}$Descriptive cell.}\label{tab:precision}
+$^{\dagger}$Descriptive cell}\label{tab:precision}
 \input{generated/tables/tab_precision.tex}
 \end{table}
 
@@ -225,7 +225,7 @@ so the counts can differ by one from Table~\ref{tab:rq2-inst}.
 \centering\footnotesize\setlength{\tabcolsep}{3.5pt}
 \caption{The gap of the incumbent at the end of the budget (descriptive): the instances on which the median over the
 seeds is within the target $\tau$, and the median and largest final gap over the instances, in units of $\tau$.
-$^{\dagger}$Descriptive cell.}\label{tab:final-gap}
+$^{\dagger}$Descriptive cell}\label{tab:final-gap}
 \input{generated/tables/tab_final_gap.tex}
 \end{table}
 
@@ -265,7 +265,7 @@ feasible sample at all~\citep{lozano2026penalty}.
 \caption{RQ2 with other QUBO samplers (post hoc): the same estimator with the tuned single-flip annealing (SA) and tabu
 search of the same runs, both on the penalty QUBO, in place of the representative swap-SA; cell estimates and the
 pooled estimates over C1--C3 and C5 with \res{e2.level.pct}\% intervals.
-$^{\dagger}$Descriptive cell.}\label{tab:samplers}
+$^{\dagger}$Descriptive cell}\label{tab:samplers}
 \input{generated/tables/tab_samplers.tex}
 \end{table}
 
@@ -290,7 +290,7 @@ within the budget in \res{e2.exact.c1.cert.pct}\% of its runs in C1, \res{e2.exa
 \centering\small
 \caption{The exact class by cell (secondary): the exact representative, the median time of its last improvement
 $t_{\mathrm{primal}}$ and the share of its runs certified within the 60~s budget; and the median delay to the first
-own solution of each representative in the cold runs (no common start). $^{\dagger}$Descriptive cell.}\label{tab:exact}
+own solution of each representative in the cold runs (no common start). $^{\dagger}$Descriptive cell}\label{tab:exact}
 \input{generated/tables/tab_exact.tex}
 \end{table}
 
@@ -307,7 +307,7 @@ the best published method, and was faster on \res{e2.m11.t4.scip.nfaster} of the
 \centering
 \includegraphics[width=\textwidth]{generated/figures/fig_m11_ratios.pdf}
 \caption{Ratio of our time to the best published time per instance (dots, three cardinalities per port) and their
-median (bar). Hollow: every published method hit the limit, so the ratio is an upper bound.}\label{fig:m11}
+median (bar). Hollow: every published method hit the limit, so the ratio is an upper bound}\label{fig:m11}
 \end{figure}
 
 Two post hoc runs re-solved the same non-trivial instances with other open-source exact baselines (\ref{app:deviations},
@@ -371,7 +371,7 @@ mean--variance arm on FF49 (Table~\ref{tab:rq3-extra}).
 interquartile range over the folds) and the difference of Sharpe ratios of the rank-2 path against the optimum
 after costs of
 10~bp (main) and 30~bp per unit of traded notional, with 95\% % num-ok: cost levels and confidence level of the plan
-intervals.}\label{tab:rq3-extra}
+intervals}\label{tab:rq3-extra}
 \input{generated/tables/tab_rq3_extra.tex}
 \end{table}
 

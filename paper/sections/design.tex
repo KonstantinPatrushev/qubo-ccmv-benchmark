@@ -2,7 +2,42 @@
 % every claim has a row in paper/CLAIMS.md. Draft for the author's review (plan of sections approved 2026-10-18).
 \section{Experimental design}\label{sec:design}
 
-\subsection{Pre-registration}\label{sec:prereg}
+\subsection{Hypotheses and pre-registration}\label{sec:prereg}
+
+Table~\ref{tab:hypotheses} states the hypotheses, what each comparison isolates and what it holds fixed. RQ1 separates
+the components of the pipeline: enumeration gives the gap of an exact minimiser of the surrogate, and the difference
+between the pipeline's gap and this ceiling is due to the sampler, through the subsets it finds and their diversity. RQ2
+compares whole methods on the same instances, from the same start and with the same budget and tuning protocol. Local
+search refines its subsets like the pipeline but searches over them by the true objective instead of the surrogate, so
+H2b asks whether the detour through the surrogate is needed. RQ3 changes only the rank of the portfolio held. Three further factors are estimated, not tested: the quality of
+the common start (Section~\ref{sec:res-a3}), the size and diversity of the pool (Section~\ref{sec:res-rq1}) and the
+tuning of the sampler (exploratory, Section~\ref{sec:res-rq2}).
+
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Hypotheses of the frozen plan. H2 and H2b are estimates read against a band of practical equivalence, H3a is an
+equivalence test, and H3c is descriptive under the rule of the plan (Section~\ref{sec:stats}). Outcomes are in
+Table~\ref{tab:summary}}\label{tab:hypotheses}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.41\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}} % num-ok: column widths
+\toprule
+Hypothesis & Isolates & Held fixed \\
+\midrule
+H1a: the gap of the best surrogate subsets is larger when volatilities are more dispersed & surrogate & seed, $N$ and $K$
+within a pair; subsets enumerated, no sampler \\\addlinespace[2pt]
+H1c: at an equal budget, tabu search ends with a smaller gap than single-flip simulated annealing & sampler & instance,
+start, form of the QUBO, refinement, budget, tuning protocol \\\addlinespace[2pt]
+H2: the primal integrals of the QUBO pipeline and of the open-source exact class (ratio $R$) differ by more than the band
+of equivalence, in either direction & class of method & instance, start, budget, tuning protocol \\\addlinespace[2pt]
+H2b: the same for the QUBO pipeline and local search (ratio $R_b$) & guide of the search: surrogate or true objective &
+as for H2, and the refinement \\\addlinespace[2pt]
+H3a: out of sample, the second-best support is equivalent to the optimum & accuracy of the solution & inputs, folds,
+$K_f$, trading rules \\\addlinespace[2pt]
+H3b: the out-of-sample difference changes with the in-sample gap along the ranks & size of the in-sample gap & as for
+H3a \\\addlinespace[2pt]
+H3c: the losses of real solvers follow from their in-sample gap & solver & as for H3a \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 The research questions, hypotheses, instances, metrics, tests and the wording of every outcome were fixed in an
 analysis plan before the pilot runs. The plan was frozen on 8 October 2026, and the SHA-256 hash of its file received a
@@ -38,7 +73,7 @@ Section~\ref{sec:disc-when} compares the order of the methods between the synthe
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
 \caption{Instance families and cells. $s_{\mathrm{cont}}$: support size of the continuous optimum. Factor, S\&P and
-dense instances have $l = 0$ and $u = 1$.}\label{tab:cells}
+dense instances have $l = 0$ and $u = 1$}\label{tab:cells}
 \begin{tabular}{p{0.14\textwidth}p{0.38\textwidth}lp{0.24\textwidth}} % num-ok: column widths (N on one line)
 \toprule
 Cell & Family & $N$ & $K$ \\

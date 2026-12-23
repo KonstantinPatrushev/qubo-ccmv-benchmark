@@ -1,6 +1,6 @@
 % sections/introduction.tex — numbers only through \res{}; every claim has a row in paper/CLAIMS.md.
-% Plan of sections approved 2026-10-18 (PLAN §6). Rewritten 2026-12-22 for Mathematical Programming Computation: the
-% question is under which conditions the methods perform well or poorly, and why; results and numbers unchanged.
+% Plan of sections approved 2026-10-18 (PLAN §6). Rewritten 2026-12-22 (under which conditions the methods perform well or
+% poorly, and why) and 2026-12-23 for the Journal of Heuristics (components, stated hypotheses); results and numbers unchanged.
 \section{Introduction}\label{sec:intro}
 
 Markowitz's mean--variance model~\citep{markowitz1952portfolio} with a limit on the number of assets held is a
@@ -31,7 +31,8 @@ continuous relaxation~\citep{rubiogarcia2022portfolio}, and on such instances co
 Finally, it is not clear that the optimiser's accuracy matters for the portfolio out of sample, where estimation error
 in the inputs may dominate~\citep{michaud1989markowitz,gilli2011optimal}.
 
-We answer with comparative tests built to explain performance rather than to rank methods~\citep{hooker1995testing}.
+We answer with controlled experiments built to explain performance rather than to rank
+methods~\citep{hooker1995testing}; Table~\ref{tab:hypotheses} states the hypotheses and what each comparison isolates.
 RQ1 asks how far the equal-weight binary surrogate limits a QUBO pipeline and how much loss the sampler adds. RQ2 asks
 whether, on instances where the cardinality constraint binds and a cheap start is not already near-optimal, a tuned QUBO
 pipeline approaches the optimum faster than open-source exact solvers and than local search on the true objective. RQ3
@@ -46,8 +47,9 @@ with the perspective reformulation and a multi-tree outer approximation with an 
 search on the true objective. It shows where each class performs well or poorly (Section~\ref{sec:disc-when}). The exact
 solvers are open-source so that every run can be repeated from the archive without a licence; a validation against
 published times~\citep{bertsimas2022scalable} shows what this costs.
-\item \emph{Causes.} An attribution of the QUBO pipeline's error to the surrogate and to the sampler, measured against
-enumerated optima and including the diversity of the pools that real samplers return.
+\item \emph{Components.} An attribution of the QUBO pipeline's error to its surrogate and to its sampler, measured
+against enumerated optima and including the diversity of the pools that real samplers return, with the effect of the
+sampler's tuning (exploratory).
 \item \emph{A screened testbed.} Instance families with fixed seeds in which every screened instance carries a decision
 on whether the common start already meets the target, together with a runner, the registered runs with their
 trajectories and an interface for further samplers (Section~\ref{sec:code}). The hypotheses, metrics, tests and the wording of every outcome
